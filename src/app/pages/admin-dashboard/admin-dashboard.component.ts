@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY } from 'rxjs';
 import { catchError, filter, map } from 'rxjs/operators';
 import { UserService } from '../../services/user.service';
+import { apiErrorMessage } from '../../shared/api-error-message';
 
 const sections = [
   {path: 'services', icon: 'grid_view', title: 'Services'},
@@ -42,6 +43,8 @@ export class AdminDashboardComponent {
 
   readonly inviteeEmail = new FormControl<string | null>(null, [Validators.email, Validators.required]);
   readonly invitationUrl = signal<string | null>(null);
+  /** Why the last attempt to create an invitation failed, until the next attempt or the modal closes. */
+  readonly inviteError = signal<string | null>(null);
   /** The last copy's result while it shows. */
   readonly copyStatus = signal<{copied: boolean; message: string} | null>(null);
   private copyStatusTimer?: ReturnType<typeof setTimeout>;
@@ -67,15 +70,17 @@ export class AdminDashboardComponent {
     if (!email) {
       return;
     }
+    this.inviteError.set(null);
     this.userService.getInvitationToken(email).subscribe({
       next: token => this.invitationUrl.set(location.origin + '/join/' + token),
-      error: error => console.error(error)
+      error: error => this.inviteError.set(apiErrorMessage(error, 'Creating the invitation failed'))
     });
   }
 
   clearData() {
     this.inviteeEmail.reset(null);
     this.invitationUrl.set(null);
+    this.inviteError.set(null);
     clearTimeout(this.copyStatusTimer);
     this.copyStatus.set(null);
   }

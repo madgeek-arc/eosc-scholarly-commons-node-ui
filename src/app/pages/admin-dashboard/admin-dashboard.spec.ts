@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, forwardRef, input, Type} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, forwardRef, inject, input, Type} from '@angular/core';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {NgOptionComponent, NgSelectComponent} from '@ng-select/ng-select';
 import {HttpErrorResponse} from '@angular/common/http';
@@ -31,9 +31,17 @@ class AppHostComponent {}
 class NgSelectStubComponent implements ControlValueAccessor {
   readonly items = input<unknown[]>();
   value: unknown;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private onChange: (value: unknown) => void = () => { /* set by the form */ };
   writeValue(value: unknown) { this.value = value; }
-  registerOnChange() { /* not needed */ }
+  registerOnChange(onChange: (value: unknown) => void) { this.onChange = onChange; }
   registerOnTouched() { /* not needed */ }
+  /** What ng-select does when the user picks an option: updates the model, then emits change. */
+  pick(value: unknown) {
+    this.value = value;
+    this.onChange(value);
+    this.host.nativeElement.dispatchEvent(new Event('change'));
+  }
 }
 
 @Component({selector: 'ng-option', template: '<ng-content />'})
@@ -53,6 +61,7 @@ describe('admin dashboard', () => {
   let verify: ReturnType<typeof vi.fn>;
   let userInfo: Subject<unknown>;
   let invitation: ReturnType<typeof vi.fn>;
+  let services: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     providers = vi.fn(() => of(page(2, 0, [providerBundle('openaire', 'OpenAIRE', 'approved'), providerBundle('cern', 'CERN', 'pending', false)])));
@@ -60,6 +69,8 @@ describe('admin dashboard', () => {
     verify = vi.fn(() => of(null));
     userInfo = new Subject();
     invitation = vi.fn(() => of('t0ken'));
+    services = vi.fn(() => of(page(1, 0, [serviceBundle('argos', 'Argos')],
+      [{field: 'resourceOrganisation', values: [{value: 'openaire', label: 'OpenAIRE'}]}])));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{
@@ -74,8 +85,7 @@ describe('admin dashboard', () => {
           provide: ResourceService, useValue: {
             // A state vocabulary as the API gives it, such as 'Resource state': ids like 'pending resource'.
             getNewVocabulariesByType: (type: string) => of([{id: `pending ${type.split(' ')[0].toLowerCase()}`, name: `Pending ${type.split(' ')[0]}`}]),
-            getBundleOfServices: () => of(page(1, 0, [serviceBundle('argos', 'Argos')],
-              [{field: 'resource_organisation', values: [{value: 'openaire', label: 'OpenAIRE'}]}])),
+            getBundleOfServices: services,
             getBundleOfDatasources: () => of(page(0, 0, []))
           }
         },
@@ -152,6 +162,30 @@ describe('admin dashboard', () => {
       await settle();
       expect(root.querySelector('#invite-modal pre')).toBeNull();
       expect(root.querySelector<HTMLInputElement>('input#email')!.value).toBe('');
+    });
+
+    it('shows why creating an invitation failed, until the modal closes', async () => {
+      const {root, settle} = await open('/admin/providers');
+      userInfo.next({roles: ['ADMIN']});
+      await settle();
+      // The token request expects text, so the problem details arrive as a string.
+      invitation.mockReturnValue(throwError(() => new HttpErrorResponse({status: 409,
+        error: JSON.stringify({title: 'Conflict', status: 409, detail: 'An invitation for this email already exists'})})));
+      const email = root.querySelector<HTMLInputElement>('input#email')!;
+      email.value = 'ada@example.org';
+      email.dispatchEvent(new Event('input'));
+      await settle();
+
+      [...root.querySelectorAll('button')].find(button => button.textContent!.includes('Create invitation token'))!.click();
+      await settle();
+
+      const alert = () => root.querySelector('#invite-modal [role="alert"]');
+      expect(alert()!.textContent).toContain('An invitation for this email already exists');
+      expect(root.querySelector('#invite-modal pre.uk-text-break')).toBeNull();
+
+      root.querySelector<HTMLButtonElement>('#invite-modal .uk-modal-close-default')!.click();
+      await settle();
+      expect(alert()).toBeNull();
     });
 
     it('says whether copying the invitation link worked, trying the old copy command when the clipboard refuses', async () => {
@@ -327,6 +361,18 @@ describe('admin dashboard', () => {
         .map(debug => debug.componentInstance as NgSelectStubComponent);
       expect(selects[0].items()).toEqual([{value: 'openaire', label: 'OpenAIRE'}]);
       expect(selects[1].items()).toEqual([{id: 'pending', name: 'Pending Resource'}]);
+    });
+
+    it('filters by the chosen provider with the name the API reads, resourceOrganisation', async () => {
+      const {fixture, router, settle} = await open('/admin/services');
+      const providerSelect = fixture.debugElement.query(debug => debug.componentInstance instanceof NgSelectStubComponent)
+        .componentInstance as NgSelectStubComponent;
+
+      providerSelect.pick('openaire');
+      await settle();
+
+      expect(router.url).toContain('resourceOrganisation=openaire');
+      expect(services).toHaveBeenLastCalledWith(expect.arrayContaining([{key: 'resourceOrganisation', values: ['openaire']}]));
     });
   });
 

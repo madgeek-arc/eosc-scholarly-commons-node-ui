@@ -64,6 +64,14 @@
                   (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
               </div>
             }
+            <!-- The API's models call a yes/no field 'bool'; 'checkbox' is the older name. -->
+            @if (fieldData().typeInfo.type === 'bool' || fieldData().typeInfo.type === 'checkbox') {
+              <div>
+                <app-checkbox-field [fieldData]="fieldData()" (hasChanges)="unsavedChangesPrompt()"
+                  (handleBitSets)="handleBitsetOfChildren($event)"
+                  (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
+              </div>
+            }
             @if (fieldData().typeInfo.type === 'date') {
               <div>
                 <app-date-field [fieldData]="fieldData()" (hasChanges)="unsavedChangesPrompt()"

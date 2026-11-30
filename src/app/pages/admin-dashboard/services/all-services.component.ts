@@ -24,7 +24,7 @@ export class AllServicesDashboardComponent extends AdminListComponent<Bundle<Ser
 
   /** The providers of the current page's services, to filter by; the selected one is not read back from the URL. */
   readonly providerFacet = computed(() =>
-    this.list()?.facets.find(facet => facet.field === 'resource_organisation')?.values ?? []);
+    this.list()?.facets.find(facet => facet.field === 'resourceOrganisation')?.values ?? []);
   readonly provider = signal<string | null>(null);
 
   verifyService(id: string, active: boolean, status: BundleStatus) {

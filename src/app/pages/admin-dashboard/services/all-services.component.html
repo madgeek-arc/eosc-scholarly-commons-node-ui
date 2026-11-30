@@ -11,7 +11,7 @@
       <div class="uk-margin-small-right uk-text-muted">Filter by: </div>
       @if (states) {
 <div class="uk-margin-small-right">
-        <ng-select id="provider" (change)="filterSelection('resource_organisation', provider())"
+        <ng-select id="provider" (change)="filterSelection('resourceOrganisation', provider())"
                    [items]="providerFacet()" [(ngModel)]="provider"
                    placeholder="Provider" bindLabel="label" bindValue="value" clearAllText="Clear" class="provider-filter" />
       </div>

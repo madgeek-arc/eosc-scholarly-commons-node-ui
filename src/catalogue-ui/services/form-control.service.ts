@@ -99,6 +99,10 @@ export class FormControlService implements OnInit{
               //     new FormControl(null, Validators.required) : new FormControl(null);
               // }
 
+            } else if (formField.typeInfo.type === 'bool') {
+              // A checkbox always holds an answer, so it starts unticked and is never required: required would leave
+              // a mandatory one invalid until ticked, though unticked is a valid answer.
+              group[formField.name] = new UntypedFormControl(false);
             } else {
               group[formField.name] = formField.form.mandatory ? new UntypedFormControl(null, Validators.required)
                 : new UntypedFormControl(null);

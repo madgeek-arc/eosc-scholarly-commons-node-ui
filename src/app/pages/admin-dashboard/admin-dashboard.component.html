@@ -69,6 +69,14 @@
     <button class="uk-modal-close-default" type="button" uk-close (click)="clearData()"></button>
     <div class="uk-modal-body">
       <h4 class="uk-modal-title">Invite provider</h4>
+      @if (inviteError(); as error) {
+        <!-- A line each, which wrap in the narrow modal where a pre would scroll. -->
+        <div class="uk-alert uk-alert-danger" role="alert">
+          @for (line of error.split('\n'); track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      }
       <form class="uk-form-stacked uk-margin-top">
         @if (!invitationUrl()) {
           <div class="uk-margin">

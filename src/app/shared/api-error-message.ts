@@ -21,7 +21,7 @@ export function apiErrorMessage(error: HttpErrorResponse, failure: string): stri
   }
   // A proxy or gateway may answer with text, or nothing. statusText is left out: without a reason phrase (HTTP/2)
   // Angular sets it to 'OK', even on an error.
-  const body: unknown = error.error;
+  const body = parsed(error.error);
   const fields: ErrorBody = body && typeof body === 'object' ? body : {};
   const message = text(fields.detail) ?? text(fields.message) ?? text(body)
     ?? `${failure}: the server answered with error ${error.status}.`;
@@ -34,6 +34,18 @@ export function apiErrorMessage(error: HttpErrorResponse, failure: string): stri
 /** What a failed save tells the user. */
 export function saveErrorMessage(error: HttpErrorResponse): string {
   return apiErrorMessage(error, 'Saving failed');
+}
+
+/** A request that expects text, such as the invitation token, gets a JSON error body as a string; read it as JSON. */
+function parsed(body: unknown): unknown {
+  if (typeof body !== 'string' || !body.trimStart().startsWith('{')) {
+    return body;
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
 }
 
 function text(value: unknown): string | null {
