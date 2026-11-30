@@ -1,21 +1,25 @@
-import { Component, OnInit, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, DestroyRef, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {UntypedFormGroup} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Model} from '../../../catalogue-ui/domain/dynamic-form-model';
+import {Model, SurveyPayload, VocabularyLookup} from '../../../catalogue-ui/domain/dynamic-form-model';
 import {FormControlService} from '../../../catalogue-ui/services/form-control.service';
 import {SurveyComponent} from '../../../catalogue-ui/pages/dynamic-form/survey.component';
 import {ResourceService} from '../../services/resource.service';
 import {zip} from 'rxjs';
 import {Datasource, Service, Vocabulary} from '../../entities/eic-model';
 import {PremiumSortPipe} from '../../shared/pipes/premium-sort.pipe';
-import {CatalogueUiModule} from '../../../catalogue-ui/catalogue-ui.module';
+import {saveErrorMessage} from '../../shared/api-error-message';
 
 
 @Component({
-  selector: 'app-form',
-  templateUrl: 'forms.component.html',
-  imports: [CatalogueUiModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  providers: [FormControlService]
+    selector: 'app-form',
+    templateUrl: 'forms.component.html',
+    styleUrl: './forms.component.less',
+    providers: [FormControlService],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [SurveyComponent]
 })
 
 export class FormsComponent implements OnInit{
@@ -23,50 +27,62 @@ export class FormsComponent implements OnInit{
   private resourceService = inject(ResourceService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
-
-  readonly child = viewChild(SurveyComponent);
-
-  tabsHeader: string = null;
-  model: Model = null;
-  vocabulariesMap: Map<string, object[]> = new Map<string, object[]>();
-  subVocabulariesMap: Map<string, object[]> = null;
+  tabsHeader: string | null = null;
+  /** The form model, the resource being edited and the vocabularies, set together once they have all loaded. */
+  readonly model = signal<Model | null>(null);
+  readonly vocabulariesMap = signal<VocabularyLookup>({});
+  readonly subVocabulariesMap = signal<VocabularyLookup | null>(null);
   premiumSort = new PremiumSortPipe();
-  providerId: string = null;
-  resourceId: string = null;
-  datasourceId: string = null;
-  resourceType: string = null;
-  payloadAnswer: object = null; // Find a way to do this better
-  ready = false;
-  errorMessage: string = null;
+  providerId: string | null = null;
+  resourceId: string | null = null;
+  datasourceId: string | null = null;
+  resourceType: string | null = null;
+  readonly payloadAnswer = signal<SurveyPayload | null>(null);
+  readonly ready = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+  private readonly errorAlert = viewChild<ElementRef<HTMLElement>>('errorAlert');
   editMode = false;
 
+  constructor() {
+    // A failed save takes the focus to its error, which also scrolls it into view: the Submit button can be far below.
+    afterRenderEffect(() => {
+      if (this.errorMessage()) {
+        this.errorAlert()?.nativeElement.focus();
+      }
+    });
+  }
+
   ngOnInit() {
-    this.ready = false;
-    this.route.params.subscribe(
+    this.ready.set(false);
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
       params => {
         this.providerId = params['providerId'];
         this.resourceId = params['resourceId'];
         this.datasourceId = params['datasourceId'];
-        if (window.location.pathname.includes('service/add') || window.location.pathname.includes('service/edit')) this.resourceType = 'service';
-        if (window.location.pathname.includes('subprofile/add') || window.location.pathname.includes('subprofile/edit')) this.resourceType = 'datasource';
-        if (window.location.pathname.includes('service/edit') || window.location.pathname.includes('subprofile/edit')) this.editMode = true;
+        // The router has the new URL by the time the route's params arrive.
+        const url = this.router.url;
+        if (url.includes('service/add') || url.includes('service/edit')) this.resourceType = 'service';
+        if (url.includes('subprofile/add') || url.includes('subprofile/edit')) this.resourceType = 'datasource';
+        if (url.includes('service/edit') || url.includes('subprofile/edit')) this.editMode = true;
         if (this.editMode) { // edit
+          // The edit routes are service/edit/:resourceId and :resourceType/subprofile/edit/:datasourceId.
           zip(
-            this.resourceType === 'service' ? this.resourceService.getService(this.resourceId) : this.resourceService.getDatasource(this.datasourceId),
+            this.resourceType === 'service' ? this.resourceService.getService(this.resourceId!) : this.resourceService.getDatasource(this.datasourceId!),
             this.formService.getFormModelByResourceType(this.resourceType),
             this.resourceService.getUiVocabularies()).subscribe(
             next => {
-              this.payloadAnswer = {answer: {Service: {}}};
-              this.payloadAnswer['answer'].Service = next[0];
-              this.model = next[1].results[0];
-              this.vocabulariesMap = next[2];
+              const model = next[1].results[0];
+              const vocabularies = next[2];
+              const subVocabularies = this.prepareVocabularies(vocabularies);
+              this.vocabulariesMap.set(vocabularies);
+              this.subVocabulariesMap.set(subVocabularies);
+              this.model.set(model);
+              this.payloadAnswer.set({answer: {[this.sectionName]: next[0]}});
             },
             error => {console.error(error);},
-            () => {
-              this.prepareVocabularies();
-              this.ready = true;
-            }
+            () => this.ready.set(true)
           );
         } else { // add new
           // console.log('add new');
@@ -74,14 +90,14 @@ export class FormsComponent implements OnInit{
             this.formService.getFormModelByResourceType(this.resourceType),
             this.resourceService.getUiVocabularies()).subscribe(
             next => {
-              this.model = next[0].results[0];
-              this.vocabulariesMap = next[1];
+              const vocabularies = next[1];
+              const subVocabularies = this.prepareVocabularies(vocabularies);
+              this.vocabulariesMap.set(vocabularies);
+              this.subVocabulariesMap.set(subVocabularies);
+              this.model.set(next[0].results[0]);
             },
             error => {console.error(error);},
-            () => {
-              this.prepareVocabularies();
-              this.ready = true;
-            }
+            () => this.ready.set(true)
           );
         }
 
@@ -90,45 +106,48 @@ export class FormsComponent implements OnInit{
     );
   }
 
-  submitForm(value) {
-    this.ready = false;
+  /**
+   * The form group holding the resource is named after the model's section: 'service' or 'datasource' in the
+   * current form models ('Service' in older ones).
+   */
+  get sectionName(): string {
+    return this.model()?.sections?.[0]?.name || 'Service';
+  }
+
+  /** The survey emits its form and whether it was editing. */
+  submitForm(value: [UntypedFormGroup, boolean]) {
+    this.ready.set(false);
     // console.log(value[0].get('Service').value);
-    const service: Service = {...value[0].get('Service').value};
+    // The survey's form has a group named after the model's section (see sectionName).
+    const service: Service = {...value[0].get(this.sectionName)!.value};
     // for (const element in value[0].get('Service').controls) {
     //   console.log(element+' is '+ value[0].get('Service').get(element).valid);
     //   console.log(value[0].get('Service').get(element).value);
     // }
     if (this.resourceType === 'service') {
-      if (!service.multimedia[0].multimediaURL) service.multimedia = null;
-      if (!service.useCases[0].useCaseURL) service.useCases = null;
+      // The form always holds both lists, with at least one entry each; an empty first entry clears the list.
+      if (!service.multimedia![0].multimediaURL) service.multimedia = null;
+      if (!service.useCases![0].useCaseURL) service.useCases = null;
       if (value[1]) {
         this.resourceService.editService(service).subscribe(
           next => {
             this.router.navigate([`/service/${next.id}/overview`]);
           },
-          error => {
-            console.error(error);
-            this.errorMessage = error.error.message + '\nFor more information please provide the error code to the system administrators. \nError Code: '+ error.error.transactionId;
-            this.ready = true;
-          }
+          (error: HttpErrorResponse) => this.showSaveError(error)
         );
       } else {
         this.resourceService.postService(service).subscribe(
           next => {
             this.router.navigate([`/service/${next.id}/overview`]);
           },
-          error => {
-            console.error(error);
-            this.errorMessage = error.error.message + '\nFor more information please provide the error code to the system administrators. \nError Code: '+ error.error.transactionId;
-            this.ready = true;
-          }
+          (error: HttpErrorResponse) => this.showSaveError(error)
         );
       }
     }
     if (this.resourceType === 'datasource') {
-      const datasource: Datasource = {...value[0].get('Service').value};
-      let id = this.resourceId;
-      if (!id) id = this.datasourceId;
+      const datasource: Datasource = {...value[0].get(this.sectionName)!.value};
+      // Subprofile routes have a resourceId (add) or a datasourceId (edit).
+      const id = (this.resourceId || this.datasourceId)!;
       datasource.id = id;
       datasource.serviceId = id;
       datasource.catalogueId = 'openaire';
@@ -137,53 +156,55 @@ export class FormsComponent implements OnInit{
           next => {
             this.router.navigate([`/service/${next.id}/overview`]); //todo change page
           },
-          error => {
-            console.error(error);
-            this.errorMessage = error.error.message + '\nFor more information please provide the error code to the system administrators. Error Code: '+ error.error.transactionId;
-            this.ready = true;
-          }
+          (error: HttpErrorResponse) => this.showSaveError(error)
         );
       } else {
         this.resourceService.postDatasource(datasource).subscribe(
           next => {
             this.router.navigate([`/service/${next.id}/overview`]); //todo change page
           },
-          error => {
-            console.error(error);
-            this.errorMessage = error.error.message + '\nFor more information please provide the error code to the system administrators. Error Code: '+ error.error.transactionId;
-            this.ready = true;
-          }
+          (error: HttpErrorResponse) => this.showSaveError(error)
         );
       }
     }
   }
 
-  prepareVocabularies() {
-    this.sortVocabulariesByName(this.vocabulariesMap['Scientific domain']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Scientific subdomain']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Category']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Subcategory']);
-    const voc: Vocabulary[] = this.vocabulariesMap['Subcategory'].concat(this.vocabulariesMap['Scientific subdomain']);
-    this.subVocabulariesMap = this.groupByKey(voc, 'parentId');
-    this.sortVocabulariesByName(this.vocabulariesMap['Access type']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Access mode']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Target user']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Language']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Country']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Technology readiness level']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Life cycle status']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Funding body']);
-    this.sortVocabulariesByName(this.vocabulariesMap['Funding program']);
-    this.vocabulariesMap['RegionOrCountry'] = this.vocabulariesMap['Country'].concat(this.vocabulariesMap['Region']);
-    this.premiumSort.transform(this.vocabulariesMap['RegionOrCountry'], ['Europe', 'Worldwide']);
+  private showSaveError(error: HttpErrorResponse) {
+    console.error(error);
+    this.errorMessage.set(saveErrorMessage(error));
+    this.ready.set(true);
   }
 
-  groupByKey(array, key) {
-    return array.reduce((hash, obj) => {
+  /** Sorts the vocabularies in place, adds RegionOrCountry, and returns the sub-vocabularies grouped by parent. */
+  prepareVocabularies(vocabulariesMap: Record<string, Vocabulary[]>): VocabularyLookup {
+    this.sortVocabulariesByName(vocabulariesMap['Scientific domain']);
+    this.sortVocabulariesByName(vocabulariesMap['Scientific subdomain']);
+    this.sortVocabulariesByName(vocabulariesMap['Category']);
+    this.sortVocabulariesByName(vocabulariesMap['Subcategory']);
+    const voc: Vocabulary[] = vocabulariesMap['Subcategory'].concat(vocabulariesMap['Scientific subdomain']);
+    const subVocabularies = this.groupByKey(voc, 'parentId');
+    this.sortVocabulariesByName(vocabulariesMap['Access type']);
+    this.sortVocabulariesByName(vocabulariesMap['Access mode']);
+    this.sortVocabulariesByName(vocabulariesMap['Target user']);
+    this.sortVocabulariesByName(vocabulariesMap['Language']);
+    this.sortVocabulariesByName(vocabulariesMap['Country']);
+    this.sortVocabulariesByName(vocabulariesMap['Technology readiness level']);
+    this.sortVocabulariesByName(vocabulariesMap['Life cycle status']);
+    this.sortVocabulariesByName(vocabulariesMap['Funding body']);
+    this.sortVocabulariesByName(vocabulariesMap['Funding program']);
+    vocabulariesMap['RegionOrCountry'] = vocabulariesMap['Country'].concat(vocabulariesMap['Region']);
+    this.premiumSort.transform(vocabulariesMap['RegionOrCountry'], ['Europe', 'Worldwide']);
+    return subVocabularies;
+  }
+
+  groupByKey(array: Vocabulary[], key: keyof Vocabulary): Record<string, Vocabulary[]> {
+    return array.reduce<Record<string, Vocabulary[]>>((hash, obj) => {
       if (obj[key] === undefined) {
         return hash;
       }
-      return Object.assign(hash, {[obj[key]]: (hash[obj[key]] || []).concat(obj)});
+      // Object keys are strings, so the value is the key as it was before.
+      const group = String(obj[key]);
+      return Object.assign(hash, {[group]: (hash[group] || []).concat(obj)});
     }, {});
   }
 

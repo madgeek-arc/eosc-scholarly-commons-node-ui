@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -68,6 +68,13 @@ declare const UIkit: { offcanvas(selector: string): { hide(): void } };
               </div>
               <hr class="uk-margin-small">
               <ul class="uk-nav uk-dropdown-nav">
+                @if (isAdmin()) {
+                  <li>
+                    <a routerLink="/admin" class="uk-flex uk-flex-middle">
+                      <span uk-icon="icon: cog" class="uk-margin-small-right"></span>Administration
+                    </a>
+                  </li>
+                }
                 <li>
                   <a [href]="logoutUrl()" class="uk-flex uk-flex-middle">
                     <span uk-icon="icon: sign-out" class="uk-margin-small-right"></span>Logout
@@ -105,6 +112,9 @@ declare const UIkit: { offcanvas(selector: string): { hide(): void } };
                 @if (user.email) {
                   <li class="uk-text-meta uk-margin-small-left">{{ user.email }}</li>
                 }
+                @if (isAdmin()) {
+                  <li><a routerLink="/admin" (click)="closeMenu()">Administration</a></li>
+                }
                 <li><a [href]="logoutUrl()">Logout</a></li>
               } @else if (!session.isLoading()) {
                 <li><button type="button" class="uk-button uk-button-small sc-top-menu__login" (click)="session.login()">Login</button></li>
@@ -120,6 +130,10 @@ declare const UIkit: { offcanvas(selector: string): { hide(): void } };
 export class ScTopMenuComponent {
   protected readonly session = inject(UserSessionService);
   private readonly router = inject(Router);
+
+  /** The roles that may open the administration pages, as in resource-catalogue-ui-openaire's menu. */
+  protected readonly isAdmin = computed(() =>
+    !!this.session.user()?.roles?.some((role) => role === 'ADMIN' || role === 'ONBOARDING_TEAM'));
 
   /** Logout brings the user back to the page they are on, or to home when that page needs a login. */
   protected readonly logoutUrl = toSignal(

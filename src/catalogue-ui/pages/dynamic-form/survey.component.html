@@ -1,3 +1,4 @@
+@let model = this.model();
 @if (model) {
   <div class="uk-grid">
     <!--  <div class="uk-width-1-1 uk-flex uk-flex-middle uk-flex-right">-->
@@ -27,7 +28,7 @@
 </div>
 }
 
-@if (downloadPDF) {
+@if (downloadPDF()) {
   <div class="uk-flex uk-flex-right">
     <button class="uk-button uk-button-secondary" (click)="generatePDF()">Download as pdf</button>
   </div>
@@ -35,13 +36,13 @@
 
 <!--Chapter Selection-->
 @if (model && ready) {
-  <div [ngClass]="{'uk-display-none': (model.sections.length === 1 || !model.sections[0].subSections)}">
+  <div [class.uk-display-none]="model.sections.length === 1 || !model.sections[0].subSections">
     <ul class="chapter-tabs uk-tab" uk-tab="connect: #top-navigation-tabs; animation: uk-animation-fade">
       @for (section of model.sections; track section) {
         <li class="">
-          @if ((!section.subType || section.subType===subType)) {
+          @if ((!section.subType || section.subType===subType())) {
             <a (click)="showUnsavedChangesPrompt(section)">{{section.name}}
-              @if (chapterChangeMap.get(section.id)) {
+              @if (chapterChangeMap().get(section.id!)) {
                 <span class="material-icons md-10 uk-margin-small-left">circle</span>
               }
             </a>
@@ -52,30 +53,25 @@
   </div>
 }
 
-@if (errorMessage) {
-  <pre id="errorAlert" class="uk-alert uk-alert-danger" uk-alert="duration: 500" style="border-width: 0">
-    <a (click)="closeError()" class="uk-alert-close" uk-close></a>
-    {{errorMessage}}
+@if (errorMessage()) {
+  <!-- UIkit closes the alert itself; hidden then clears the message, so the next error shows a new box. -->
+  <pre #errorAlert id="errorAlert" tabindex="-1" class="uk-alert uk-alert-danger error-alert" uk-alert="duration: 500"
+    (hidden)="errorMessage.set('')">
+    <button type="button" class="uk-alert-close" uk-close aria-label="Close"></button>
+    {{errorMessage()}}
   </pre>
 }
 
-@if (successMessage) {
-  <div id="successAlert" class="uk-alert uk-alert-success" uk-alert="duration: 500">
-    <p>{{successMessage}}</p>
-  </div>
-}
-
-@if (ready) {
+@if (ready && model) {
   <div>
     <ul id="top-navigation-tabs" class="uk-switcher">
       @for (section of model.sections; let i = $index; track section) {
         <li>
           <app-chapter-edit [form]="getFormGroup(i)" [readonly]="readonly || freeView" [validate]="validate"
-            [chapter]="model.sections[i]" [vocabularies]="vocabulariesMap" [tabsHeader]="tabsHeader"
+            [chapter]="model.sections[i]" [vocabularies]="vocabulariesMap()" [tabsHeader]="tabsHeader()"
             [fields]="model.sections[i].subSections ? model.sections[i].subSections : model.sections"
-            [subVocabularies]="subVocabularies" [mandatoryFieldsText]="mandatoryFieldsText"
-            (submit)="parentSubmit()" (chapterHasChanges)="setChapterChangesMap($event)">
-          </app-chapter-edit>
+            [subVocabularies]="subVocabularies()" [mandatoryFieldsText]="mandatoryFieldsText()"
+            (submit)="parentSubmit()" (chapterHasChanges)="setChapterChangesMap($event)" />
         </li>
       }
     </ul>
@@ -85,8 +81,8 @@
 }
 
 
-<div class="uk-position-fixed" style="z-index: 100; top: 90vh; right: 0.5vw">
-  <a href="#" uk-totop uk-scroll style="padding: 25px;">
+<div class="uk-position-fixed to-top">
+  <a href="#" uk-totop uk-scroll class="to-top-link">
     <!--    <i class="fa fa-2x fa-plus"></i>-->
   </a>
 </div>
@@ -113,7 +109,7 @@
     <p>There are unsaved changes, do you want to submit them before moving on;</p>
     <p class="uk-text-right">
       <button class="uk-button uk-button-secondary uk-modal-close" type="button">I will do it later</button>
-      <button class="uk-button uk-button-primary" type="button" (click)="onSubmit()">Submit now</button>
+      <button class="uk-button uk-button-primary uk-modal-close" type="button" (click)="parentSubmit()">Submit now</button>
     </p>
   </div>
 </div>

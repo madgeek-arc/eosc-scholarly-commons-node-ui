@@ -163,11 +163,27 @@ describe('ScTopMenuComponent', () => {
       expect(dropdown?.querySelector('.sc-top-menu__avatar')?.textContent?.trim()).toBe('AL');
       expect(dropdown?.querySelector('.sc-top-menu__account-name')?.textContent?.trim()).toBe('Ada Lovelace');
       expect(dropdown?.querySelector('.sc-top-menu__account-email')?.textContent?.trim()).toBe('ada@example.org');
-      expect(dropdown?.querySelector('a')?.textContent?.trim()).toBe('Logout');
+      expect(dropdown?.querySelector('a[href^="/api/logout"]')?.textContent?.trim()).toBe('Logout');
 
       expect(drawerAccount().textContent).toContain('Ada Lovelace');
       expect(drawerAccount().textContent).toContain('ada@example.org');
-      expect(drawerAccount().querySelector('a')?.textContent?.trim()).toBe('Logout');
+      expect(drawerAccount().querySelector('a[href^="/api/logout"]')?.textContent?.trim()).toBe('Logout');
+    });
+
+    it('links admins to the administration pages, in the menu and in the drawer', () => {
+      const adminLinks = () => [...root.querySelectorAll<HTMLAnchorElement>('a[href="/admin"]')];
+      for (const roles of [['ADMIN'], ['ONBOARDING_TEAM']]) {
+        user.set({...ADA, roles} as UserInfo);
+        render();
+        expect(adminLinks().map((a) => a.textContent?.trim())).toEqual(['Administration', 'Administration']);
+      }
+    });
+
+    it('shows no administration link to a user without an admin role', () => {
+      user.set({...ADA, roles: ['USER']});
+      render();
+
+      expect(root.querySelector('a[href="/admin"]')).toBeNull();
     });
 
     it('shows the initials in a circle, hidden from screen readers since the button carries the name', () => {

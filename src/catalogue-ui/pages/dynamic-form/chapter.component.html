@@ -1,16 +1,16 @@
 @if (ready) {
-  <div class="uk-section-default uk-section uk-section-xsmall uk-padding-remove-bottom" style="min-height: 325px">
+  <div class="uk-section-default uk-section uk-section-xsmall uk-padding-remove-bottom page-section">
     <div class="uk-container uk-container-expand">
       <div class="uk-grid-margin uk-grid uk-grid-stack" uk-grid="">
         <div class="uk-width-1-1@m uk-first-column">
-          <div class="titleAndActionsBar" style="min-height: 40px">
+          <div class="titleAndActionsBar title-bar">
             <div class="">
               <div class="pageTitle">
                 {{isEdit ? ' Update' : ' Add New'}}{{isService ? ' Service' : ''}}{{isDatasource ? ' Datasource Subprofile' : ''}}
               </div>
               @if (isService) {
                 <div class="providerName uk-margin-small-top">
-                  <strong>{{form.value.name ? form.value.name : 'Service Name'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
+                  <strong>{{form().value.name ? form().value.name : 'Service Name'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
                 </div>
               }
               @if (isDatasource) {
@@ -20,9 +20,8 @@
               }
             </div>
             <div class="uk-flex uk-flex-middle">
-              @if (!readonly) {
-                <button class="uk-button uk-button-secondary uk-margin-left"
-                  (click)="onSubmit(false)" type="submit"> Submit
+              @if (!readonly()) {
+                <button class="uk-button uk-button-secondary uk-margin-left" type="submit" [attr.form]="formId()"> Submit
                 </button>
               }
             </div>
@@ -33,9 +32,9 @@
               <p>{{successMessage}}</p>
             </div>
           }
-          @if (chapter) {
+          @if (chapter()) {
             <div class="uk-margin-top chapter-description">
-              <p [innerHtml]="chapter.description"></p>
+              <p [innerHtml]="chapter().description"></p>
             </div>
           }
           <div class="uk-margin-medium-bottom">
@@ -43,9 +42,9 @@
               <!-- MIDDLE -->
               <div class="uk-width-expand@m uk-margin-top">
                 <div>
-                  @if (bitset.requiredTotal !== 0 && mandatoryFieldsText) {
+                  @if (bitset.requiredTotal !== 0 && mandatoryFieldsText()) {
                     <div class="requiredFields">
-                      {{mandatoryFieldsText}}
+                      {{mandatoryFieldsText()}}
                     </div>
                   }
                   <div id="serviceForm">
@@ -60,23 +59,23 @@
                       </div>
                     }
                     <div class="uk-grid">
-                      <div class="uk-width-1-4" [ngStyle]="{'display': fields?.length === 1 ? 'none' : 'block'}">
-                        @if (tabsHeader) {
-                          <div class="tabsTitle uk-margin-bottom">{{tabsHeader}}</div>
+                      <div class="uk-width-1-4" [style.display]="fields()?.length === 1 ? 'none' : 'block'">
+                        @if (tabsHeader()) {
+                          <div class="tabsTitle uk-margin-bottom">{{tabsHeader()}}</div>
                         }
-                        <ul id="{{chapter.name}}" class="uk-width-1-1 uk-margin-remove uk-tab uk-tab-left form-tabs"
-                          [attr.uk-switcher]="'connect: #side-tab-'+chapter.id">
-                          @for (tab of fields; track tab; let i = $index) {
+                        <ul id="{{chapter().name}}" class="uk-width-1-1 uk-margin-remove uk-tab uk-tab-left form-tabs"
+                          [attr.uk-switcher]="'connect: #side-tab-'+chapter().id">
+                          @for (tab of fields(); track tab; let i = $index) {
                             <li  (click)="setTabIndex(i)">
-                              <a id="{{chapter.id}}-tab{{i}}" href="#" class="remove-text-decoration uk-flex uk-flex-between"
-                                [ngClass]="{'form-error': bitset.tabs.get(tab.id).valid}">
+                              <a id="{{chapter().id}}-tab{{i}}" href="#" class="remove-text-decoration uk-flex uk-flex-between"
+                                [class.form-error]="bitset.tabs.get(tab.id!)!.valid">
                                 <span>{{tab.name + (tab.required.topLevel > 0 ? ' *' : '')}}</span>
-                                @if (bitset.tabs.get(tab.id).requiredOnTab !== 0 && showBitsets) {
+                                @if (bitset.tabs.get(tab.id!)!.requiredOnTab !== 0 && showBitsets) {
                                   <span class="circle-number">
-                                    @if (bitset.tabs.get(tab.id).remainingOnTab === 0) {
+                                    @if (bitset.tabs.get(tab.id!)!.remainingOnTab === 0) {
                                       <i aria-hidden="true" class="fa fa-check"></i>
                                     }
-                                    {{bitset.tabs.get(tab.id).remainingOnTab != 0 ? bitset.tabs.get(tab.id).remainingOnTab + '*' : ''}}
+                                    {{bitset.tabs.get(tab.id!)!.remainingOnTab != 0 ? bitset.tabs.get(tab.id!)!.remainingOnTab + '*' : ''}}
                                   </span>
                                 }
                               </a>
@@ -88,14 +87,14 @@
                         }
                         @if (bitset?.tabs) {
                           <div class="uk-margin-small-top uk-flex uk-flex-center">
-                            <button class="uk-button uk-margin-small-right" [disabled]="(tabIndex === 0)"
-                              (click)="goToTab(tabIndex-1)"
-                              [ngClass]="tabIndex === 0 ? 'uk-button-secondary' : 'uk-button-primary'">
+                            <button class="uk-button uk-margin-small-right" [disabled]="(tabIndex() === 0)"
+                              (click)="goToTab(tabIndex()-1)"
+                              [class.uk-button-secondary]="tabIndex() === 0" [class.uk-button-primary]="tabIndex() !== 0">
                               <i class="fa fa-angle-left"></i> PREVIOUS
                             </button>
-                            <button id="next" class="uk-button" [disabled]="(tabIndex === bitset.tabs.size - 1)"
-                              (click)="goToTab(tabIndex+1)"
-                              [ngClass]="tabIndex === bitset.tabs.size - 1  ? 'uk-button-secondary' : 'uk-button-primary'">
+                            <button id="next" class="uk-button" [disabled]="(tabIndex() === bitset.tabs.size - 1)"
+                              (click)="goToTab(tabIndex()+1)"
+                              [class.uk-button-secondary]="tabIndex() === bitset.tabs.size - 1" [class.uk-button-primary]="tabIndex() !== bitset.tabs.size - 1">
                               NEXT <i class="fa fa-angle-right"></i>
                             </button>
                           </div>
@@ -109,26 +108,26 @@
                               <progress id="js-progressbar" class="uk-progress uk-margin-remove-bottom"
                                 value="{{loaderPercentage}}"
                               max="100"></progress>
-                              <div [ngStyle]="{'margin-left.%': (loaderPercentage*0.9).toLocaleString()}"
+                              <div [style.margin-left.%]="(loaderPercentage*0.9).toLocaleString()"
                                 class="percentageNumber">{{loaderPercentage}}%
                               </div>
                             </div>
                           </div>
                         }
                       </div>
-                      @if (form && ready) {
-                        <div [ngClass]="fields.length === 1 ? 'uk-width-1-1' : 'uk-width-3-4'">
-                          <form [formGroup]="form">
+                      @if (form() && ready) {
+                        <div [class]="fields().length === 1 ? 'uk-width-1-1' : 'uk-width-3-4'">
+                          <form [formGroup]="form()" [id]="formId()" (ngSubmit)="onSubmit($event)">
                             <div class="formContainer">
-                              <ul id="side-tab-{{chapter.id}}" class="uk-switcher">
-                                @for (group of fields; track group) {
+                              <ul id="side-tab-{{chapter().id}}" class="uk-switcher">
+                                @for (group of fields(); track group) {
                                   <li>
                                     @for (fieldsData of group.fields; track fieldsData) {
                                       <div
-                                        [ngClass]="{'uk-card uk-card-body uk-card-default uk-margin-medium-bottom': $safeNavigationMigration(fieldsData.form.display?.visible)}">
-                                        <app-field [editMode]="editMode" [fieldData]="fieldsData" [form]="form"
-                                          [subVocabularies]="subVocabularies" [vocabularies]="vocabularies"
-                                          [readonly]="readonly" (hasChanges)="unsavedChangesPrompt($event)">
+                                        [class]="fieldsData.form.display?.visible ? 'uk-card uk-card-body uk-card-default uk-margin-medium-bottom' : ''">
+                                        <app-field [editMode]="editMode" [fieldData]="fieldsData" [form]="form()"
+                                          [subVocabularies]="subVocabularies()" [vocabularies]="vocabularies()"
+                                          [readonly]="readonly()" (hasChanges)="unsavedChangesPrompt($event)">
                                           <!--                                           (handleBitSets)="handleBitSet($event)"-->
                                           <!--                                           (handleBitSetsOfComposite)="handleBitSetOfComposite($event)">-->
                                         </app-field>
@@ -139,7 +138,7 @@
                               </ul>
                             </div>
                           </form>
-                          <!--                      <pre>{{form.value | json}}</pre>-->
+                          <!--                      <pre>{{form().value | json}}</pre>-->
                         </div>
                       }
                     </div>

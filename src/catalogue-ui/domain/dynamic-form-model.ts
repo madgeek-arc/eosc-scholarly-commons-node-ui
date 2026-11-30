@@ -1,4 +1,11 @@
-import BitSet from 'bitset';
+/** Vocabularies by type (or sub-vocabularies by parent id): a JSON object from the API, indexed by name, not a Map. */
+export type VocabularyLookup = Record<string, object[]>;
+
+/** The saved answers a survey shows, keyed by section name: the forms page sends {answer: {service: <the service>}}. */
+export interface SurveyPayload {
+  answer: Record<string, object>;
+  validated?: boolean;
+}
 
 export class Required {
   topLevel: number;
@@ -11,17 +18,25 @@ export class Required {
   }
 }
 
-export class Dependent {
+export interface Dependent {
   id: number;
   name: string;
-  value: string;
+  /** The value that enables this field; null in models where any value does (the service model's dependsOn). */
+  value: string | null;
 }
 
 export class TypeInfo {
   type: string;
+  /** A select field's options come as {id, label} objects; other fields' values (a step, a max length) are strings. */
   values: string[];
-  vocabulary: string;
+  vocabulary: string | null;
   multiplicity: boolean;
+  /**
+   * Newer form models give a vocabulary field a URL instead of a vocabulary name. urlParams (null when unused) fill a
+   * placeholder in that URL from another field's value, e.g. {placeholder: 'parentId', valueFromField: 'scientificDomain'}.
+   */
+  /** pattern: an email or phone field's own regular expression, which the API checks instead of its default. */
+  properties?: {url?: string; idField?: string; labelField?: string; urlParams?: {placeholder: string; valueFromField: string}[] | null; pattern?: string | null};
 
 
   constructor() {
@@ -32,10 +47,27 @@ export class TypeInfo {
   }
 }
 
+/**
+ * The vocabulary name a field's options are keyed by in the vocabularies map (/vocabularies/mappings).
+ * Older form models set `typeInfo.vocabulary`; newer ones only set `typeInfo.properties.url`, such as
+ * `/api/vocabulary/types/Target%20user?parent_id=...`, whose last path segment is the name ('Target user').
+ */
+export function vocabularyName(typeInfo: TypeInfo): string | null {
+  if (typeInfo?.vocabulary) {
+    return typeInfo.vocabulary;
+  }
+  const url = typeInfo?.properties?.url;
+  if (!url) {
+    return null;
+  }
+  const lastSegment = url.split('?')[0].split('/').filter(Boolean).pop();
+  return lastSegment ? decodeURIComponent(lastSegment) : null;
+}
+
 export class Form {
-  dependsOn: Dependent;
-  affects: Dependent[];
-  vocabulary: string;
+  dependsOn: Dependent | null;
+  affects: Dependent[] | null;
+  vocabulary: string | null;
   group: string;
   description: StyledText;
   suggestion: StyledText;
@@ -102,7 +134,7 @@ export class Field {
   includedInSnippet: boolean;
   form: Form;
   display: Display;
-  subFields: Field[];
+  subFields: Field[] | null;
 
   constructor() {
     this.id = '';
@@ -111,6 +143,7 @@ export class Field {
     this.parent = '';
     this.label = new StyledText();
     this.accessPath = '';
+    this.kind = '';
     this.typeInfo = new TypeInfo();
     this.includedInSnippet = false;
     this.form = new Form();
@@ -120,9 +153,9 @@ export class Field {
 }
 
 export class Section {
-  id: string;
+  id: string | null;
   name: string;
-  description: string;
+  description: string | null;
   subType: string;
   order: number;
   subSections: Section[];
@@ -133,8 +166,11 @@ export class Section {
     this.id = null;
     this.name = '';
     this.description = null;
-    this.subSections = [];
+    this.subType = '';
     this.order = 0;
+    this.subSections = [];
+    this.fields = [];
+    this.required = new Required();
   }
 }
 
@@ -157,7 +193,7 @@ export class GroupedFields {
   }
 }
 
-export class Model {
+export interface Model {
   id: string;
   name: string;
   description: string;
@@ -172,36 +208,12 @@ export class Model {
   locked: boolean;
 }
 
-export class UiVocabulary {
+export interface UiVocabulary {
   id: string;
   name: string;
 }
 
-export class Tab {
-  valid: boolean;
-  order: number;
-  requiredOnTab: number;
-  remainingOnTab: number;
-  bitSet: BitSet;
-
-  constructor() {
-    this.valid = false;
-    this.order = 0;
-    this.requiredOnTab = 0;
-    this.remainingOnTab = 0;
-  }
-
-}
-
-export class Tabs {
-  tabs: Map<string, Tab>;
-  requiredTabs: number;
-  completedTabs: number;
-  completedTabsBitSet: BitSet;
-  requiredTotal: number;
-}
-
-export class HandleBitSet {
+export interface HandleBitSet {
   field: Field;
   position: number;
 }

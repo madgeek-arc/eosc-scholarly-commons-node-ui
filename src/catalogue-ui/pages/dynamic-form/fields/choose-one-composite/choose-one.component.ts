@@ -1,41 +1,50 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {Field, HandleBitSet, UiVocabulary} from '../../../../domain/dynamic-form-model';
-import {UntypedFormArray, UntypedFormGroup, FormGroupDirective} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
+import {formFieldRefresher} from '../../../../shared/form-refresh';
+import {Field, HandleBitSet, VocabularyLookup} from '../../../../domain/dynamic-form-model';
+import { UntypedFormArray, UntypedFormGroup, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import {FormControlService} from '../../../../services/form-control.service';
+import { ReadMoreTextComponent } from '../../../../shared/reusable-components/read-more.component';
+import { CompositeFieldComponent } from '../composite-field/composite-field.component';
+import { StringFieldComponent } from '../string-field/string-field.component';
 
 @Component({
-  selector: 'app-choose-one',
-  templateUrl: './choose-one.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+    selector: 'app-choose-one',
+    templateUrl: './choose-one.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ReactiveFormsModule, ReadMoreTextComponent, CompositeFieldComponent, StringFieldComponent]
 })
 
 export class ChooseOneComponent implements OnInit {
-  @Input() fieldData: Field;
-  @Input() vocabularies: Map<string, object[]>;
-  @Input() subVocabularies: Map<string, object[]>;
-  @Input() editMode: any;
-  @Input() position?: number = null;
+  private rootFormGroup = inject(FormGroupDirective);
+  /** Refreshes this field when its controls change, whoever changes them. */
+  private readonly refresh = formFieldRefresher();
+  private formService = inject(FormControlService);
 
-  @Output() hasChanges = new EventEmitter<boolean>();
-  @Output() handleBitSets = new EventEmitter<Field>();
-  @Output() handleBitSetsOfComposite = new EventEmitter<HandleBitSet>();
+  readonly fieldData = input.required<Field>();
+  readonly vocabularies = input<VocabularyLookup | null>(null);
+  readonly subVocabularies = input<VocabularyLookup | null>(null);
+  readonly editMode = input(false);
+  readonly position = input<number | null>(null);
 
-  form: UntypedFormGroup;
-  hideField: boolean = null;
+  readonly hasChanges = output<boolean>();
+  readonly handleBitSets = output<Field>();
+  readonly handleBitSetsOfComposite = output<HandleBitSet>();
 
-  constructor(private rootFormGroup: FormGroupDirective, private formService: FormControlService) {
-  }
+  /** The field's group in the parent form, looked up in ngOnInit. */
+  form!: UntypedFormGroup;
+  readonly hideField = signal<boolean | null>(null);
 
   ngOnInit() {
-    if (this.position !== null) {
+    const position = this.position();
+    if (position !== null) {
       // console.log(this.rootFormGroup.control.controls[this.position]);
-      // console.log(this.rootFormGroup.control.controls[this.position].get(this.fieldData.name));
-      this.form = this.rootFormGroup.control.controls[this.position].get(this.fieldData.name) as UntypedFormGroup;
+      // console.log(this.rootFormGroup.control.controls[this.position].get(this.fieldData().name));
+      this.form = this.rootFormGroup.control.controls[position].get(this.fieldData().name) as UntypedFormGroup;
     } else {
-      this.form = this.rootFormGroup.control.get(this.fieldData.name) as UntypedFormGroup;
+      this.form = this.rootFormGroup.control.get(this.fieldData().name) as UntypedFormGroup;
     }
-    if (this.fieldData.typeInfo.multiplicity){
+    this.refresh(this.form);
+    if (this.fieldData().typeInfo.multiplicity){
       this.chooseOne(Object.entries((this.form.controls[0] as UntypedFormGroup).controls)[0][0], 0);
     } else {
       this.chooseOne(Object.entries(this.form.controls)[0][0]);
@@ -53,10 +62,12 @@ export class ChooseOneComponent implements OnInit {
     for (const control in tmpGroup.controls) {
       tmpGroup.removeControl(control);
     }
-    if (this.fieldData.subFields.find(field => field.name === name).typeInfo.type === 'composite')
-      tmpGroup.addControl(name, this.formService.createCompositeField(this.fieldData.subFields.find(field => field.name === name)));
-    else if (this.fieldData.subFields.find(field => field.name === name).typeInfo.type === 'string') {
-      tmpGroup.addControl(name, this.formService.createField(this.fieldData.subFields.find(field => field.name === name)));
+    // The name is one of this field's own sub-fields.
+    const subField = this.fieldData().subFields!.find(field => field.name === name)!;
+    if (subField.typeInfo.type === 'composite')
+      tmpGroup.addControl(name, this.formService.createCompositeField(subField));
+    else if (subField.typeInfo.type === 'string') {
+      tmpGroup.addControl(name, this.formService.createField(subField));
     }
   }
 
@@ -90,10 +101,7 @@ export class ChooseOneComponent implements OnInit {
 
   updateBitSetOfComposite(fieldData: Field, position: number) {
     if (fieldData.form.mandatory) {
-      const tmp = new HandleBitSet();
-      tmp.field = fieldData;
-      tmp.position = position;
-      this.handleBitSetsOfComposite.emit(tmp);
+      this.handleBitSetsOfComposite.emit({field: fieldData, position});
     }
   }
 
@@ -114,16 +122,16 @@ export class ChooseOneComponent implements OnInit {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  enableDisableField(value) {
+  enableDisableField(value: unknown) {
     // console.log(value);
     if (value === 'Applicable') {
       this.form.enable();
-      this.hideField = false;
+      this.hideField.set(false);
 
     } else {
       this.form.disable();
       this.form.reset();
-      this.hideField = true;
+      this.hideField.set(true);
       // maybe add this if the remaining empty fields are a problem
       // (this.formControl as unknown as FormArray).clear();
 

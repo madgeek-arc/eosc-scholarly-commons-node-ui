@@ -1,15 +1,16 @@
+import type {Column, Content as PdfContent, ContentColumns, Style, StyleDictionary, TableCell, TDocumentInformation} from 'pdfmake/interfaces';
+
 export class DocDefinition {
-  header: Content;
-  content: any[];
-  styles: object;
-  images: object;
-  info: PdfMetadata;
-  defaultStyle: object;
+  content: PdfContent[];
+  styles: StyleDictionary;
+  images: Record<string, string>;
+  info?: PdfMetadata;
+  defaultStyle: Style;
   // pageMargins: [ 40, 60, 40, 60 ];
   // pageSize: 'A4';
-  footer(currentPage, pageCount) {
+  // A columns node takes no layout (that is for tables): the footer used to set layout: 'noBorders', which pdfmake ignored.
+  footer(currentPage: number, pageCount: number): ContentColumns {
     return {
-      layout: 'noBorders',
       fontSize: 8,
       margin: [25, 20, 5, 0],
       columns: [
@@ -19,7 +20,6 @@ export class DocDefinition {
   }
 
   constructor() {
-    this.header = null;
     this.content = [];
     this.styles = {
       title: {
@@ -87,7 +87,7 @@ export class DocDefinition {
 export class Content {
   text: string;
   style: string[];
-  width: number;
+  width?: number;
 
   constructor(text: string, style: string[], width?: number) {
     this.text = text;
@@ -98,8 +98,8 @@ export class Content {
 }
 
 export class Columns {
-  columns: any[];
-  style: string[];
+  columns: Column[];
+  style?: string[];
 
   constructor(style?: string[]) {
     this.columns = [];
@@ -139,11 +139,11 @@ export class PdfTable {
 }
 
 export class TableDefinition {
-  body: any[][];
+  body: TableCell[][];
   widths: string[];
-  heights: number[];
+  heights?: number[];
 
-  constructor(body: any[][], widths: string[], heights?: number[]) {
+  constructor(body: TableCell[][], widths: string[], heights?: number[]) {
     this.body = body;
     this.widths = widths;
     if (heights)
@@ -153,9 +153,9 @@ export class TableDefinition {
 
 export class PdfUnorderedList {
   ul: string[];
-  type: string;
-  markerColor: string;
-  color: string;
+  type?: string;
+  markerColor?: string;
+  color?: string;
 
   constructor(ul: string[], type?: string) {
     this.ul = ul;
@@ -166,14 +166,14 @@ export class PdfUnorderedList {
 
 export class PdfMetadata {
   title: string;
-  author: string;
-  subject: string;
-  keywords: string;
-  creator: string;
-  producer: string;
-  creationDate: any;
-  modDate: any;
-  trapped: any;
+  author?: string;
+  subject?: string;
+  keywords?: string;
+  creator?: string;
+  producer?: string;
+  creationDate?: TDocumentInformation['creationDate'];
+  modDate?: TDocumentInformation['modDate'];
+  trapped?: TDocumentInformation['trapped'];
 
   constructor(title: string) {
     this.title = title;

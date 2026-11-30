@@ -1,27 +1,30 @@
-<div [formGroup]="form" class="uk-margin-small-bottom" [ngClass]="{'uk-hidden clear-style': hideField}">
-  @if (fieldData.label.text) {
-    <div class="uk-form-label uk-margin-bottom {{fieldData.label.cssClasses}}" [attr.for]="fieldData.name"
-      [ngClass]="{'uk-subLabel': fieldData.form.dependsOn !== null}" style="{{fieldData.label.style}}" [innerHTML]="fieldData.label.text">
-      {{fieldData.form.mandatory ? ' (*)' : ''}}
+<div [formGroup]="form" class="uk-margin-small-bottom" [class.uk-hidden]="hideField()" [class.clear-style]="hideField()">
+  @if (fieldData().label.text) {
+    <div class="uk-form-label uk-margin-bottom {{fieldData().label.cssClasses}}" [attr.for]="fieldData().name"
+      [class.uk-subLabel]="fieldData().form.dependsOn !== null" [style]="fieldData().label.style" [innerHTML]="fieldData().label.text">
+      {{fieldData().form.mandatory ? ' (*)' : ''}}
     </div>
   }
-  @if (fieldData.form.description.text) {
-    <div class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
-      [innerHTML]="fieldData.form.description.text" style="{{fieldData.form.description.style}}">
+  @if (fieldData().form.description.text) {
+    <div class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData().form.description.cssClasses}}"
+      [innerHTML]="fieldData().form.description.text" [style]="fieldData().form.description.style">
     </div>
   }
-  @if (fieldData.typeInfo.multiplicity) {
-    <div [formArrayName]="fieldData.name">
+  @if (fieldData().typeInfo.multiplicity) {
+    <div [formArrayName]="fieldData().name">
       <!--To add multiplicity if needed-->
     </div>
   } @else {
-    <dp-date-picker [formControlName]="fieldData.name" [id]="fieldData.name" class="uk-width-9-10"
-      [placeholder]="fieldData.form.placeholder ? fieldData.form.placeholder : ''"
-      (input)="updateBitSet(fieldData); unsavedChangesPrompt()" [config]="{format: 'YYYY-MM-DD'}"
-    [ngClass]="{'uk-form-danger': checkFormValidity() }"></dp-date-picker>
-    @if (fieldData.form.suggestion.text) {
+    <!-- The picker closes its calendar on Enter. Unlike the other fields, this one has no inner form of its own, so
+      the key's default would submit the chapter form and save the whole resource: cancel only that default. -->
+    <dp-date-picker [formControlName]="fieldData().name" [id]="fieldData().name" class="uk-width-9-10"
+      [placeholder]="fieldData().form.placeholder ? fieldData().form.placeholder : ''"
+      (input)="updateBitSet(fieldData()); unsavedChangesPrompt()" [config]="{format: 'YYYY-MM-DD'}"
+      (keydown.enter)="$event.preventDefault()"
+    [class.uk-form-danger]="checkFormValidity()" />
+    @if (fieldData().form.suggestion.text) {
       <div class="uk-margin-top">
-        <div class="uk-suggestion uk-width-9-10 {{fieldData.form.suggestion.cssClasses}}" style="{{fieldData.form.suggestion.style}}" [innerHTML]="fieldData.form.suggestion.text"></div>
+        <div class="uk-suggestion uk-width-9-10 {{fieldData().form.suggestion.cssClasses}}" [style]="fieldData().form.suggestion.style" [innerHTML]="fieldData().form.suggestion.text"></div>
       </div>
     }
   }

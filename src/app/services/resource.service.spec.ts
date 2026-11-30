@@ -67,7 +67,7 @@ describe('ResourceService', () => {
         {key: 'trl', values: ['trl-7', 'trl-9']},
       ]).subscribe();
 
-      const request = backend.expectOne(`${BASE}/services?query=open%20science&trl=trl-7&trl=trl-9`);
+      const request = backend.expectOne(`${BASE}/node/services?query=open%20science&trl=trl-7&trl=trl-9`);
       expect(request.request.withCredentials).toBe(true);
     });
   });
@@ -76,14 +76,14 @@ describe('ResourceService', () => {
     it('filters by the id and asks for up to 100 services', () => {
       service.getServicesByVocabularyTypeAndId('users', 'tu-1').subscribe();
 
-      const request = backend.expectOne((r) => r.url === `${BASE}/services`);
+      const request = backend.expectOne((r) => r.url === `${BASE}/node/services`);
       expect(request.request.params.get('users')).toBe('tu-1');
       expect(request.request.params.get('quantity')).toBe('100');
     });
 
     it('lists the services without a filter when there is no id', () => {
       service.getServicesByVocabularyTypeAndId('users').subscribe();
-      expect(backend.expectOne(`${BASE}/services`).request.params.keys()).toEqual([]);
+      expect(backend.expectOne(`${BASE}/node/services`).request.params.keys()).toEqual([]);
     });
   });
 

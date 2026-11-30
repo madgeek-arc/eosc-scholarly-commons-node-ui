@@ -4,10 +4,9 @@ import { CommonModule } from '@angular/common';
 import { ForbiddenPageComponent } from './shared/forbidden-page/forbidden-page.component';
 import { NotFoundPageComponent } from './shared/not-found-page/not-found-page.component';
 import { IFRAME_PAGE_ROUTES } from './pages/scholarly-commons/iframe-page/iframe-pages.routes';
+import { authGuard } from './services/auth.guard';
 
 // The dynamic form pulls in catalogue-ui, the rich text editor and the date picker: keep them out of the main bundle.
-// Unused while the form routes are switched off; kept so they can be re-enabled with `loadComponent: loadFormsComponent`.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const loadFormsComponent = () => import('./pages/forms/forms.component').then(m => m.FormsComponent);
 
 const appRoutes: Routes = [
@@ -19,6 +18,47 @@ const appRoutes: Routes = [
   // home, about, how-to-start, use-cases, news, training, terms-and-policies, join, contact, cookie-policy:
   // Joomla pages in an iframe
   ...IFRAME_PAGE_ROUTES,
+  // The service and datasource forms, as in resource-catalogue-ui-openaire.
+  {
+    path: 'provider/:providerId/service/add',
+    title: 'Add service',
+    loadComponent: loadFormsComponent,
+    canActivate: [authGuard],
+    data: {
+      breadcrumb: 'add service',
+      noindex: true
+    }
+  },
+  {
+    path: 'service/edit/:resourceId',
+    title: 'Edit service',
+    loadComponent: loadFormsComponent,
+    canActivate: [authGuard],
+    data: {
+      breadcrumb: 'edit service',
+      noindex: true
+    }
+  },
+  {
+    path: ':resourceType/subprofile/add/:resourceId',
+    title: 'Add datasource',
+    loadComponent: loadFormsComponent,
+    canActivate: [authGuard],
+    data: {
+      breadcrumb: 'add datasource',
+      noindex: true
+    }
+  },
+  {
+    path: ':resourceType/subprofile/edit/:datasourceId',
+    title: 'Edit datasource',
+    loadComponent: loadFormsComponent,
+    canActivate: [authGuard],
+    data: {
+      breadcrumb: 'edit datasource',
+      noindex: true
+    }
+  },
   // {
   //   path: 'form',
   //   loadComponent: loadFormsComponent,
@@ -28,11 +68,15 @@ const appRoutes: Routes = [
   //   }
   // },
 
-  // {
-  //   path: 'admin',
-  //   loadChildren: () => import('../app/pages/admin-dashboard/admin.module').then(m => m.AdminModule),
-  //   canActivate: [authGuard]
-  // },
+  {
+    path: 'admin',
+    title: 'Administration',
+    loadChildren: () => import('./pages/admin-dashboard/admin.routes').then(m => m.ADMIN_ROUTES),
+    canActivate: [authGuard],
+    data: {
+      noindex: true
+    }
+  },
 
   {
     path: 'discover',

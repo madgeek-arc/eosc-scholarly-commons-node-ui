@@ -14,6 +14,7 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface ToolbarButton {
   title: string;
+  /** A Font Awesome 4 icon class, e.g. fa-bold. */
   icon: string;
   run: () => void;
   active?: () => boolean;
@@ -76,25 +77,25 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
 
   protected readonly toolbar: ToolbarButton[][] = [
     [
-      {title: 'Bold', icon: 'format_bold', run: () => this.chain().toggleBold().run(), active: () => this.isActive('bold')},
-      {title: 'Italic', icon: 'format_italic', run: () => this.chain().toggleItalic().run(), active: () => this.isActive('italic')},
-      {title: 'Link', icon: 'link', run: () => this.openUrl('link'), active: () => this.isActive('link')}
+      {title: 'Bold', icon: 'fa-bold', run: () => this.chain().toggleBold().run(), active: () => this.isActive('bold')},
+      {title: 'Italic', icon: 'fa-italic', run: () => this.chain().toggleItalic().run(), active: () => this.isActive('italic')},
+      {title: 'Link', icon: 'fa-link', run: () => this.openUrl('link'), active: () => this.isActive('link')}
     ],
     [
-      {title: 'Bulleted list', icon: 'format_list_bulleted', run: () => this.chain().toggleBulletList().run(), active: () => this.isActive('bulletList')},
-      {title: 'Numbered list', icon: 'format_list_numbered', run: () => this.chain().toggleOrderedList().run(), active: () => this.isActive('orderedList')},
-      {title: 'Outdent', icon: 'format_indent_decrease', run: () => this.chain().liftListItem('listItem').run(), enabled: () => this.can(() => this.editor.can().liftListItem('listItem'))},
-      {title: 'Indent', icon: 'format_indent_increase', run: () => this.chain().sinkListItem('listItem').run(), enabled: () => this.can(() => this.editor.can().sinkListItem('listItem'))},
-      {title: 'Block quote', icon: 'format_quote', run: () => this.chain().toggleBlockquote().run(), active: () => this.isActive('blockquote')}
+      {title: 'Bulleted list', icon: 'fa-list-ul', run: () => this.chain().toggleBulletList().run(), active: () => this.isActive('bulletList')},
+      {title: 'Numbered list', icon: 'fa-list-ol', run: () => this.chain().toggleOrderedList().run(), active: () => this.isActive('orderedList')},
+      {title: 'Outdent', icon: 'fa-outdent', run: () => this.chain().liftListItem('listItem').run(), enabled: () => this.can(() => this.editor.can().liftListItem('listItem'))},
+      {title: 'Indent', icon: 'fa-indent', run: () => this.chain().sinkListItem('listItem').run(), enabled: () => this.can(() => this.editor.can().sinkListItem('listItem'))},
+      {title: 'Block quote', icon: 'fa-quote-left', run: () => this.chain().toggleBlockquote().run(), active: () => this.isActive('blockquote')}
     ],
     [
-      {title: 'Image', icon: 'image', run: () => this.openUrl('image')},
-      {title: 'Table', icon: 'table_chart', run: () => this.chain().insertTable({rows: 3, cols: 3, withHeaderRow: true}).run(), active: () => this.isActive('table')},
-      {title: 'YouTube video', icon: 'videocam', run: () => this.openUrl('video')}
+      {title: 'Image', icon: 'fa-image', run: () => this.openUrl('image')},
+      {title: 'Table', icon: 'fa-table', run: () => this.chain().insertTable({rows: 3, cols: 3, withHeaderRow: true}).run(), active: () => this.isActive('table')},
+      {title: 'YouTube video', icon: 'fa-youtube-play', run: () => this.openUrl('video')}
     ],
     [
-      {title: 'Undo', icon: 'undo', run: () => this.chain().undo().run(), enabled: () => this.can(() => this.editor.can().undo())},
-      {title: 'Redo', icon: 'redo', run: () => this.chain().redo().run(), enabled: () => this.can(() => this.editor.can().redo())}
+      {title: 'Undo', icon: 'fa-undo', run: () => this.chain().undo().run(), enabled: () => this.can(() => this.editor.can().undo())},
+      {title: 'Redo', icon: 'fa-repeat', run: () => this.chain().redo().run(), enabled: () => this.can(() => this.editor.can().redo())}
     ]
   ];
 
@@ -115,7 +116,7 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
   constructor() {
     this.editor.on('transaction', () => this.version.update(version => version + 1));
     effect(() => this.urlInput()?.nativeElement.focus());
-    this.inner.valueChanges.pipe(takeUntilDestroyed()).subscribe(html => this.onChange(this.editor.isEmpty ? '' : html));
+    this.inner.valueChanges.pipe(takeUntilDestroyed()).subscribe(html => this.onChange(this.isBlank() ? '' : html));
   }
 
   ngOnDestroy(): void {
@@ -206,6 +207,15 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
 
   protected urlLabel(mode: UrlMode): string {
     return {link: 'Link address', image: 'Image address', video: 'YouTube address'}[mode];
+  }
+
+  /**
+   * True for a document that is one empty paragraph, which is what clearing the text leaves. Tiptap's editor.isEmpty is
+   * also true for a document that holds only an empty table or an image without text, and those must be kept.
+   */
+  private isBlank(): boolean {
+    const doc = this.editor.state.doc;
+    return doc.childCount === 1 && doc.firstChild?.type.name === 'paragraph' && doc.firstChild.content.size === 0;
   }
 
   private chain() {
