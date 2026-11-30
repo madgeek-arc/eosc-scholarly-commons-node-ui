@@ -1,14 +1,15 @@
-import {Injectable, OnInit} from '@angular/core';
-import {UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
+import { Injectable, OnInit, inject } from '@angular/core';
+import {AbstractControl, UntypedFormArray, UntypedFormControl, UntypedFormGroup, ValidatorFn, Validators} from '@angular/forms';
 import {Field, Model, Required, Section} from '../domain/dynamic-form-model';
 import {environment} from '../../environments/environment';
 import {HttpClient} from '@angular/common/http';
-import {urlRegEx} from '../shared/validators/generic.validator';
+import {apiPatternValidator, emailRegEx, phoneRegEx, urlRegEx} from '../shared/validators/generic.validator';
 import {Paging} from '../domain/paging';
 
 @Injectable()
 export class FormControlService implements OnInit{
-  constructor(public http: HttpClient) { }
+  http = inject(HttpClient);
+
 
   base = environment.API_ENDPOINT;
   private options = {withCredentials: true};
@@ -20,11 +21,21 @@ export class FormControlService implements OnInit{
   ngOnInit() {
   }
 
+  /**
+   * The validators of an email or phone field, as the API checks it on save: the model's own pattern when it sets one,
+   * else the API's default; required when the model says so.
+   */
+  private patternValidators(field: Field, defaultPattern: RegExp): ValidatorFn[] {
+    const pattern = apiPatternValidator(field.typeInfo.properties?.pattern || defaultPattern);
+    return field.form.mandatory ? [Validators.required, pattern] : [pattern];
+  }
+
   getFormModelById(id: string) {
     return this.http.get<Model>(this.base + `/forms/models/${id}`);
   }
 
-  getFormModelByResourceType(type: string) {
+  /** On /form the type is null, which the request sends as "null", as before. */
+  getFormModelByResourceType(type: string | null) {
     return this.http.get<Paging<Model>>(this.base + `/forms/models?resourceType=${type}`);
   }
 
@@ -32,22 +43,13 @@ export class FormControlService implements OnInit{
     return this.http.get<Paging<Model>>(this.base + `/forms/models?name=${name}`);
   }
 
-  postItem(surveyId: string, item: any, edit: boolean) {
-    return this.http[edit ? 'put' : 'post'](this.base + `/answers/${surveyId}/answer`, item, this.options);
-  }
-
-  postGenericItem(resourceType: string, item, edit: boolean) {
-    // console.log(item[Object.keys(item)[0]]);
-    return this.http.post(this.base + `/items?resourceType=${resourceType}`, item[Object.keys(item)[0]]);
-  }
-
   validateUrl(url: string) {
     // console.log(`knocking on: ${this.base}/provider/validateUrl?urlForValidation=${url}`);
     return this.http.get<boolean>(this.base + `/provider/validateUrl?urlForValidation=${url}`);
   }
 
-  toFormGroup(form: Section[], checkImmutable: boolean) {
-    const group: any = {};
+  toFormGroup(form: Section[]) {
+    const group: Record<string, AbstractControl> = {};
     form.forEach(groups => {
       groups.fields.sort((a, b) => a.form.display?.order - b.form.display?.order);
       groups.required = new Required();
@@ -63,9 +65,10 @@ export class FormControlService implements OnInit{
                 new UntypedFormArray([new UntypedFormControl(null, Validators.compose([Validators.required, Validators.pattern(this.urlRegEx)]))])
                 : new UntypedFormArray([new UntypedFormControl(null, Validators.pattern(this.urlRegEx))]);
             } else if (formField.typeInfo.type === 'composite' || formField.typeInfo.type === 'chooseOne') {
-              group[formField.name] = formField.form.mandatory ? new UntypedFormArray([], Validators.required)
+              const list = formField.form.mandatory ? new UntypedFormArray([], Validators.required)
                 : new UntypedFormArray([]);
-              group[formField.name].push(this.createCompositeField(formField));
+              list.push(this.createCompositeField(formField));
+              group[formField.name] = list;
             } else {
               group[formField.name] = formField.form.mandatory ?
                 new UntypedFormArray([new UntypedFormControl(null, Validators.required)])
@@ -82,13 +85,9 @@ export class FormControlService implements OnInit{
               } else
                 group[formField.name] = this.createCompositeField(formField);
             } else if (formField.typeInfo.type === 'email') {
-              group[formField.name] = formField.form.mandatory ?
-                new UntypedFormControl(null, Validators.compose([Validators.required, Validators.email]))
-                : new UntypedFormControl(null, Validators.email);
+              group[formField.name] = new UntypedFormControl(null, this.patternValidators(formField, emailRegEx));
             } else if (formField.typeInfo.type === 'phone') {
-              group[formField.name] = formField.form.mandatory ?
-                new UntypedFormControl(null, Validators.compose([Validators.required, Validators.pattern('[+]?\\d+$')]))
-                : new UntypedFormControl(null, Validators.pattern('[+]?\\d+$'));
+              group[formField.name] = new UntypedFormControl(null, this.patternValidators(formField, phoneRegEx));
             } else if (formField.typeInfo.type === 'number') {
               // if (formField.typeInfo.values) {
                 this.numberRegEx = this.calculateNumberOfDecimals(formField.typeInfo.values);
@@ -100,6 +99,10 @@ export class FormControlService implements OnInit{
               //     new FormControl(null, Validators.required) : new FormControl(null);
               // }
 
+            } else if (formField.typeInfo.type === 'bool') {
+              // A checkbox always holds an answer, so it starts unticked and is never required: required would leave
+              // a mandatory one invalid until ticked, though unticked is a valid answer.
+              group[formField.name] = new UntypedFormControl(false);
             } else {
               group[formField.name] = formField.form.mandatory ? new UntypedFormControl(null, Validators.required)
                 : new UntypedFormControl(null);
@@ -112,26 +115,23 @@ export class FormControlService implements OnInit{
   }
 
   createCompositeField(formField: Field) {
-    const subGroup: any = {};
+    const subGroup: Record<string, AbstractControl> = {};
     // console.log(formField);
     formField.subFields?.sort((a, b) => a.form.display?.order - b.form.display?.order);
     formField.subFields?.forEach(subField => {
       if (subField.typeInfo.type === 'composite' || subField.typeInfo.type === 'radioGrid') {
         if (subField.typeInfo.multiplicity) {
-          subGroup[subField.name] = subField.form.mandatory ? new UntypedFormArray([], Validators.required)
+          const list = subField.form.mandatory ? new UntypedFormArray([], Validators.required)
             : new UntypedFormArray([]);
-          subGroup[subField.name].push(this.createCompositeField(subField));
+          list.push(this.createCompositeField(subField));
+          subGroup[subField.name] = list;
         } else {
           subGroup[subField.name] = this.createCompositeField(subField);
         }
       } else if (subField.typeInfo.type === 'email') {
-        subGroup[subField.name] = subField.form.mandatory ?
-          new UntypedFormControl(null, Validators.compose([Validators.required, Validators.email]))
-          : new UntypedFormControl(null, Validators.email);
+        subGroup[subField.name] = new UntypedFormControl(null, this.patternValidators(subField, emailRegEx));
       } else if (subField.typeInfo.type === 'phone') {
-        subGroup[subField.name] = subField.form.mandatory ?
-          new UntypedFormControl(null, Validators.compose([Validators.required, Validators.pattern('[+]?\\d+$')]))
-          : new UntypedFormControl(null, Validators.pattern('[+]?\\d+$'));
+        subGroup[subField.name] = new UntypedFormControl(null, this.patternValidators(subField, phoneRegEx));
       } else if (subField.typeInfo.multiplicity) { // add array inside composite element
         subGroup[subField.name] = subField.form.mandatory ?
           new UntypedFormArray([new UntypedFormControl(null, Validators.required)])
@@ -166,13 +166,9 @@ export class FormControlService implements OnInit{
     } else if (formField.typeInfo.type === 'composite' || formField.typeInfo.type === 'chooseOne') {
       return this.createCompositeField(formField);
     } else if (formField.typeInfo.type === 'email') {
-      return formField.form.mandatory ?
-        new UntypedFormControl('', Validators.compose([Validators.required, Validators.email]))
-        : new UntypedFormControl('', Validators.email);
+      return new UntypedFormControl('', this.patternValidators(formField, emailRegEx));
     } else if (formField.typeInfo.type === 'phone') {
-      return formField.form.mandatory ?
-        new UntypedFormControl('', Validators.compose([Validators.required, Validators.pattern('[+]?\\d+$')]))
-        : new UntypedFormControl('', Validators.pattern('[+]?\\d+$'));
+      return new UntypedFormControl('', this.patternValidators(formField, phoneRegEx));
     } else if (formField.typeInfo.type === 'number') {
       // if (formField.typeInfo.values) {
         this.numberRegEx = this.calculateNumberOfDecimals(formField.typeInfo.values);
@@ -189,7 +185,8 @@ export class FormControlService implements OnInit{
   }
 
   calculateNumberOfDecimals(values: string[]): string {
-    let decimals: string;
+    // Every branch below sets it (or throws on a value without a decimal point, as before).
+    let decimals = '0';
     if (values) {
       const str = values[0].split('.');
 
@@ -207,27 +204,31 @@ export class FormControlService implements OnInit{
     return `^(\\d)*(\\.)?([0-9]{${decimals}})?$`;
   }
 
-  static removeNulls(obj: any) {
+  /**
+   * Removes null and empty-string values, and lists left empty, at every depth, in place.
+   * A list is walked from its end, so removing an entry doesn't shift the ones still to visit,
+   * and its entries are spliced out rather than deleted, which would leave holes sent as null.
+   */
+  static removeNulls(obj: object) {
+    // Walked as JSON, by key: a list's keys are its indexes.
+    const entries = obj as Record<string, unknown>;
     const isArray = obj instanceof Array;
-    for (const k in obj) {
-      if (obj[k] === null || obj[k] === '') {
-        // TODO: check 'obj.splice(k, 1)', is k supposed to be a number? if not then fix this method
-        isArray ? obj.splice(+k, 1) : delete obj[k];
-      } else if (typeof obj[k] === 'object') {
-        if (typeof obj[k].value !== 'undefined' && typeof obj[k].lang !== 'undefined') {
-          if (obj[k].value === '' && obj[k].lang === 'en') {
-            obj[k].lang = '';
+    const keys = isArray ? Object.keys(obj).reverse() : Object.keys(obj);
+    const remove = (k: string) => isArray ? obj.splice(Number(k), 1) : delete entries[k];
+    for (const k of keys) {
+      const value = entries[k];
+      if (value === null || value === '') {
+        remove(k);
+      } else if (typeof value === 'object') {
+        const text = value as {value?: unknown; lang?: unknown};
+        if (typeof text.value !== 'undefined' && typeof text.lang !== 'undefined') {
+          if (text.value === '' && text.lang === 'en') {
+            text.lang = '';
           }
         }
-        FormControlService.removeNulls(obj[k]);
-      }
-      if (obj[k] instanceof Array && obj[k].length === 0) {
-        delete obj[k];
-      } else if (obj[k] instanceof Array) {
-        for (const l in obj[k]) {
-          if (obj[k][l] === null || obj[k][l] === '') {
-            delete obj[k][l];
-          }
+        FormControlService.removeNulls(value);
+        if (value instanceof Array && value.length === 0) {
+          remove(k);
         }
       }
     }

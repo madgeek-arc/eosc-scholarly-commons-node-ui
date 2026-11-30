@@ -1,59 +1,80 @@
-import {Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
-import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup} from '@angular/forms';
+import { Component, OnChanges, OnInit, ChangeDetectionStrategy, ElementRef, afterRenderEffect, inject, input, output, computed, signal, viewChild } from '@angular/core';
+import {AbstractControl, UntypedFormArray, UntypedFormBuilder, UntypedFormGroup} from '@angular/forms';
 import {Router} from '@angular/router';
 import {FormControlService} from '../../services/form-control.service';
-import {Section, Field, Model, Tabs} from '../../domain/dynamic-form-model';
+import {Section, Field, Model, SurveyPayload, VocabularyLookup} from '../../domain/dynamic-form-model';
 import {Columns, Content, DocDefinition, PdfImage, PdfMetadata, PdfTable, TableDefinition} from '../../domain/PDFclasses';
 import pdfMake from 'pdfmake/build/pdfmake';
+import type {Content as PdfContent, ContentText, TableCell} from 'pdfmake/interfaces';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-import BitSet from 'bitset';
 
-import UIkit from 'uikit';
-pdfMake.vfs = pdfFonts.vfs;
-declare let require: any;
-const seedRandom = require('seedrandom');
+import seedRandom from 'seedrandom';
+
+import { ChapterEditComponent } from './chapter-edit.component';
+pdfMake.addVirtualFileSystem(pdfFonts);
 
 @Component({
-  selector: 'app-survey',
-  templateUrl: 'survey.component.html',
-  providers: [FormControlService],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+    selector: 'app-survey',
+    templateUrl: 'survey.component.html',
+    styleUrl: './survey.component.less',
+    providers: [FormControlService],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ChapterEditComponent]
 })
 
 export class SurveyComponent implements OnInit, OnChanges {
+  private formControlService = inject(FormControlService);
+  private fb = inject(UntypedFormBuilder);
+  private router = inject(Router);
 
-  @Input() payload: any = null; // can't import specific project class in lib file
-  @Input() model: Model = null;
-  @Input() subType: string = null;
-  @Input() activeUsers: any[] = null;
-  @Input() vocabulariesMap: Map<string, object[]> = null;
-  @Input() subVocabularies: Map<string, object[]> = null;
-  @Input() tabsHeader: string = null;
-  @Input() mandatoryFieldsText: string = null;
-  @Input() downloadPDF = false;
-  @Output() valid = new EventEmitter<boolean>();
-  @Output() submit = new EventEmitter<[UntypedFormGroup, boolean]>();
+
+  readonly payload = input<SurveyPayload | null>(null);
+  readonly model = input<Model | null>(null);
+  readonly subType = input<string | null>(null);
+  readonly activeUsers = input<{fullname: string}[] | null>(null);
+  readonly vocabulariesMap = input<VocabularyLookup | null>(null);
+  readonly subVocabularies = input<VocabularyLookup | null>(null);
+  readonly tabsHeader = input<string | null>(null);
+  readonly mandatoryFieldsText = input<string | null>(null);
+
+  /** The model, for the methods that only run once the form is shown, which needs a model. */
+  private loadedModel(): Model {
+    return this.model()!;
+  }
+  readonly downloadPDF = input(false);
+  readonly valid = output<boolean>();
+  readonly submit = output<[
+    UntypedFormGroup,
+    boolean
+]>();
+
+  /** The answers shown: the payload. */
+  private readonly answers = computed(() => this.payload());
 
   sectionIndex = 0;
-  chapterChangeMap: Map<string,boolean> = new Map<string, boolean>();
-  currentChapter: Section = null;
-  chapterForSubmission: Section = null;
-  sortedSurveyAnswers: object = {};
+  /** Chapters with unsaved changes; the chapter tabs mark them. */
+  readonly chapterChangeMap = signal(new Map<string, boolean>());
+  currentChapter: Section | null = null;
+  sortedSurveyAnswers: Record<string, unknown> = {};
   editMode = false;
-  bitset: Tabs = new Tabs();
 
   ready = false;
   readonly = false;
   freeView = false;
   validate = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly errorMessage = signal('');
+  private readonly errorAlert = viewChild<ElementRef<HTMLElement>>('errorAlert');
 
   form: UntypedFormGroup;
 
-  constructor(private formControlService: FormControlService, private fb: UntypedFormBuilder, private router: Router) {
+  constructor() {
     this.form = this.fb.group({});
+    // A new error takes the focus, so keyboard and screen reader users get it where it shows, at the top of the form.
+    afterRenderEffect(() => {
+      if (this.errorMessage()) {
+        this.errorAlert()?.nativeElement.focus();
+      }
+    });
   }
 
   ngOnInit() {
@@ -66,40 +87,43 @@ export class SurveyComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges() {
     this.ready = false;
-    if (this.payload)
+    if (this.answers())
       this.editMode = true;
-    if (this.model) {
-      this.currentChapter = this.model.sections[0];
-      this.model.sections = this.model.sections.sort((a, b) => a.order - b.order);
-      for (const section of this.model.sections) {
-        for (const surveyAnswer in this.payload?.answer) {
-          if (section.id === this.payload.answer[surveyAnswer]?.chapterId) {
-            this.chapterChangeMap.set(section.id, false);
-            this.sortedSurveyAnswers[section.id] = this.payload.answer[surveyAnswer].answer;
+    const model = this.model();
+    if (model) {
+      this.currentChapter = model.sections[0];
+      model.sections = model.sections.sort((a, b) => a.order - b.order);
+      for (const section of model.sections) {
+        for (const saved of Object.values(this.answers()?.answer ?? {})) {
+          if ('chapterId' in saved && section.id === saved.chapterId) {
+            // It matched an answer's chapter id, so it is set.
+            this.markChapter(section.id!, false);
+            this.sortedSurveyAnswers[section.id!] = 'answer' in saved ? saved.answer : undefined;
             break;
           }
         }
       }
-      for (let i = 0; i < this.model.sections.length; i++) {
-        if (this.model.sections[i].subSections === null) {
-          this.form.addControl(this.model.name, this.formControlService.toFormGroup(this.model.sections, true));
+      for (let i = 0; i < model.sections.length; i++) {
+        if (model.sections[i].subSections === null) {
+          this.form.addControl(model.name, this.formControlService.toFormGroup(model.sections));
           break;
         }
-        if (!this.model.sections[i].subType || this.model.sections[i].subType === this.subType) {
-          this.form.addControl(this.model.sections[i].name, this.formControlService.toFormGroup(this.model.sections[i].subSections, true));
+        if (!model.sections[i].subType || model.sections[i].subType === this.subType()) {
+          this.form.addControl(model.sections[i].name, this.formControlService.toFormGroup(model.sections[i].subSections));
         }
       }
-      if (this.payload?.answer) {
-        for (let i = 0; i < this.model.sections.length; i++) {
-          if (this.payload.answer[this.model.sections[i].name])
-            this.prepareForm(this.payload.answer[this.model.sections[i].name], this.model.sections[i].subSections);
+      const answer = this.answers()?.answer;
+      if (answer) {
+        for (let i = 0; i < model.sections.length; i++) {
+          if (answer[model.sections[i].name])
+            this.prepareForm(answer[model.sections[i].name], model.sections[i].subSections);
         }
-        this.form.patchValue(this.payload.answer);
+        this.form.patchValue(answer);
         this.form.markAllAsTouched();
       }
-      if (this.payload?.validated) {
+      if (this.answers()?.validated) {
         this.readonly = true;
         this.validate = false;
       } else if (this.validate) {
@@ -111,10 +135,11 @@ export class SurveyComponent implements OnInit, OnChanges {
       }
       this.ready = true;
 
-      if (this.activeUsers?.length > 0) {
+      const activeUsers = this.activeUsers();
+      if (activeUsers && activeUsers.length > 0) {
         setTimeout(()=> {
-          const users = [];
-          this.activeUsers.forEach(user => {
+          const users: string[] = [];
+          activeUsers.forEach(user => {
             users.push(' '+user.fullname);
           });
           UIkit.tooltip('#concurrentEdit', {title: users.toString(), pos: 'bottom'});
@@ -125,10 +150,10 @@ export class SurveyComponent implements OnInit, OnChanges {
   }
 
   validateForm() {
-    for (const chapterChangeMapElement of this.chapterChangeMap) {
+    for (const chapterChangeMapElement of this.chapterChangeMap()) {
       if (chapterChangeMapElement[1]) {
         UIkit.modal('#validation-modal').hide();
-        this.errorMessage = 'There are unsaved changes, please submit all changes first and then validate.';
+        this.errorMessage.set('There are unsaved changes, please submit all changes first and then validate.');
         return;
       }
     }
@@ -139,92 +164,62 @@ export class SurveyComponent implements OnInit, OnChanges {
       this.form.markAllAsTouched();
       let str = '';
       for (const key in this.form.value) {
-        if (!this.form.get(key).valid) {
+        if (!this.form.get(key)!.valid) {
           str =  str + '\n\t-> ' + key;
         }
       }
-      this.errorMessage = 'There are missing fields at chapters ' + str;
+      this.errorMessage.set('There are missing fields at chapters ' + str);
     }
   }
 
   parentSubmit() {
-    for (let i = 0; i < this.form.value?.Service?.persistentIdentitySystems?.length; i++) {
-      if (!this.form.value?.Service?.persistentIdentitySystems[i]?.persistentIdentityEntityType && !this.form.value?.Service?.persistentIdentitySystems[i]?.persistentIdentityEntityTypeSchemes[i]) {
-        this.form.value.Service.persistentIdentitySystems[i] = null;
+    // The group is named after the model's section: 'service' in the current form models, 'Service' in older ones.
+    const service = this.form.value?.service ?? this.form.value?.Service;
+    if (service) {
+      for (let i = 0; i < service.persistentIdentitySystems?.length; i++) {
+        if (!service.persistentIdentitySystems[i]?.persistentIdentityEntityType && !service.persistentIdentitySystems[i]?.persistentIdentityEntityTypeSchemes[i]) {
+          service.persistentIdentitySystems[i] = null;
+        }
       }
-    }
-    for (let i = 0; i < this.form.value?.Service?.researchProductLicensings?.length; i++) {
-      if (!this.form.value?.Service?.researchProductLicensings[i]?.researchProductLicenseName && !this.form.value?.Service?.researchProductLicensings[i]?.researchProductLicenseURL) {
-        this.form.value.Service.researchProductLicensings[i] = null;
+      for (let i = 0; i < service.researchProductLicensings?.length; i++) {
+        if (!service.researchProductLicensings[i]?.researchProductLicenseName && !service.researchProductLicensings[i]?.researchProductLicenseURL) {
+          service.researchProductLicensings[i] = null;
+        }
       }
-    }
-    if(!this.form.value?.Service?.researchProductMetadataLicensing?.researchProductMetadataLicenseName && !this.form.value?.Service?.researchProductMetadataLicensing?.researchProductMetadataLicenseURL){
-      this.form.value.Service.researchProductMetadataLicensing = null;
+      if (!service.researchProductMetadataLicensing?.researchProductMetadataLicenseName && !service.researchProductMetadataLicensing?.researchProductMetadataLicenseURL) {
+        service.researchProductMetadataLicensing = null;
+      }
     }
     // console.log(this.form);
     this.submit.emit([this.form, this.editMode]);
   }
 
-  onSubmit() { // FIXME
-    // console.log('onSubmit');
-    window.scrollTo(0, 0);
-    // this.showLoader = true;
-    // this.formControlService.postItem(this.surveyAnswers.id, this.form.get(this.chapterForSubmission.name).value, this.editMode).subscribe(
-    let postMethod = '';
-    let firstParam = '';
-    if (this.payload?.id) {
-      postMethod = 'postItem';
-      firstParam = this.payload.id;
-    } else {
-      postMethod = 'postGenericItem';
-      firstParam = this.model.resourceType;
-    }
-    this.formControlService[postMethod](firstParam, this.form.value, this.editMode).subscribe(
-      res => {
-        this.successMessage = 'Updated successfully!';
-        for (const key of this.chapterChangeMap.keys()) {
-          this.chapterChangeMap.set(key, false);
-        }
-        UIkit.modal('#unsaved-changes-modal').hide();
-        this.payload = res;
-      },
-      error => {
-        this.errorMessage = 'Something went bad, server responded: ' + JSON.stringify(error?.error?.message);
-        UIkit.modal('#unsaved-changes-modal').hide();
-        // this.showLoader = false;
-        // console.log(error);
-      },
-      () => {
-        this.closeSuccessAlert();
-        // this.showLoader = false;
-      }
-    );
-  }
-
+  /** Opens the unsaved-changes prompt when leaving a changed chapter; its Submit now saves through parentSubmit. */
   showUnsavedChangesPrompt(chapter: Section) {
     if (this.readonly || this.freeView)
       return;
-    if (this.chapterChangeMap.get(this.currentChapter.id)) {
-      this.chapterForSubmission = this.currentChapter;
+    // The chapter tabs only show once ngOnChanges has set the current chapter from the model.
+    if (this.chapterChangeMap().get(this.currentChapter!.id!)) {
       UIkit.modal('#unsaved-changes-modal').show();
     }
     this.currentChapter = chapter;
   }
 
   getFormGroup(sectionIndex: number): UntypedFormGroup {
-    if (this.model.sections[sectionIndex].subSections === null) {
-      return this.form.get(this.model.name) as UntypedFormGroup;
+    if (this.loadedModel().sections[sectionIndex].subSections === null) {
+      return this.form.get(this.loadedModel().name) as UntypedFormGroup;
     } else
       // console.log(this.form.get(this.survey.sections[sectionIndex].name));
-      return this.form.get(this.model.sections[sectionIndex].name) as UntypedFormGroup;
+      return this.form.get(this.loadedModel().sections[sectionIndex].name) as UntypedFormGroup;
   }
 
-  setChapterChangesMap(chapterId: string[]) {
-    if (chapterId[1] === null) {
-      this.chapterChangeMap.set(chapterId[0], true);
-    } else {
-      this.chapterChangeMap.set(chapterId[0], false);
-    }
+  /** The chapter id, and the chapter whose changes were discarded, if any. */
+  setChapterChangesMap(chapterId: (string | null)[]) {
+    this.markChapter(chapterId[0]!, chapterId[1] === null);
+  }
+
+  private markChapter(id: string, changed: boolean) {
+    this.chapterChangeMap.update(changes => new Map(changes).set(id, changed));
   }
 
   /** create additional fields for arrays if needed --> **/
@@ -249,14 +244,16 @@ export class SurveyComponent implements OnInit, OnChanges {
   }
 
   pushToFormArray(name: string, length: number, arrayIndex?: number) {
-    const field = this.getModelData(this.model.sections, name);
-    while (this.getFormControl(this.form, name, arrayIndex).length < length) {
-      this.getFormControl(this.form, name, arrayIndex).push(this.formControlService.createField(field));
+    // Called for the names of answered fields, which the model defines.
+    const field = this.getModelData(this.loadedModel().sections, name)!;
+    // The form has a control for every field the model defines.
+    while (this.getFormControl(this.form, name, arrayIndex)!.length < length) {
+      this.getFormControl(this.form, name, arrayIndex)!.push(this.formControlService.createField(field));
     }
   }
 
-  getModelData(model: Section[], name: string): Field {
-    let field = null;
+  getModelData(model: Section[], name: string): Field | null {
+    let field: Field | null = null;
     for (let i = 0; i < model.length; i++) {
       if (model[i].fields === null) {
         field = this.getModelData(model[i].subSections, name);
@@ -273,13 +270,13 @@ export class SurveyComponent implements OnInit, OnChanges {
     return field;
   }
 
-  searchSubFields(fields: Field[], name): Field | null {
-    let field = null;
+  searchSubFields(fields: Field[], name: string): Field | null {
+    let field: Field | null = null;
     for (let j = 0; j < fields.length; j++) {
       if(fields[j].name === name) {
         return fields[j];
-      } else if (fields[j].subFields?.length > 0) {
-        field = this.searchSubFields(fields[j].subFields, name);
+      } else if ((fields[j].subFields?.length ?? 0) > 0) {
+        field = this.searchSubFields(fields[j].subFields!, name);
         if (field?.name === name)
           return field;
       }
@@ -287,54 +284,56 @@ export class SurveyComponent implements OnInit, OnChanges {
     return null;
   }
 
-  getFormControl(group: UntypedFormGroup | UntypedFormArray, name: string, position?: number): UntypedFormArray {
-    let abstractControl = null;
+  getFormControl(group: UntypedFormGroup | UntypedFormArray, name: string, position?: number): UntypedFormArray | null {
+    // Callers ask for array fields; the control found under that name is returned as an array, as before.
+    let abstractControl: AbstractControl | null = null;
     for (const key in group.controls) {
-      abstractControl = group.controls[key];
+      // A form array's controls are indexed by position; for...in gives those positions as strings.
+      abstractControl = (group.controls as Record<string, AbstractControl>)[key];
       if (abstractControl instanceof UntypedFormGroup || abstractControl instanceof UntypedFormArray) {
         if (key === name) {
           return abstractControl as UntypedFormArray;
         } else if (key !== name) {
           if (abstractControl instanceof UntypedFormArray) {
-            if (abstractControl.controls.length > position) {
+            if (position !== undefined && abstractControl.controls.length > position) {
               abstractControl = this.getFormControl(abstractControl.controls[position] as UntypedFormGroup | UntypedFormArray, name, position);
               if (abstractControl !== null)
-                return abstractControl;
+                return abstractControl as UntypedFormArray;
             } else {
               abstractControl = null;
             }
           } else {
             abstractControl = this.getFormControl(abstractControl, name, position);
             if (abstractControl !== null)
-              return abstractControl;
+              return abstractControl as UntypedFormArray;
           }
         }
       } else {
         if (key === name) {
-          return abstractControl;
+          return abstractControl as UntypedFormArray;
         }
         abstractControl = null;
       }
     }
-    return abstractControl;
+    return abstractControl as UntypedFormArray | null;
   }
   /** <-- create additional fields for arrays if needed **/
 
   /** Generate PDF --> **/
   generatePDF() {
     const docDefinition: DocDefinition = new DocDefinition();
-    docDefinition.content.push(new Content(this.model.name, ['title']));
-    if (this.model.notice)
-      docDefinition.content.push({text: this.strip(this.model.notice), italics: true, alignment: 'justify'});
-    docDefinition.info = new PdfMetadata(this.model.name);
+    docDefinition.content.push(new Content(this.loadedModel().name, ['title']));
+    if (this.loadedModel().notice)
+      docDefinition.content.push({text: this.strip(this.loadedModel().notice), italics: true, alignment: 'justify'});
+    docDefinition.info = new PdfMetadata(this.loadedModel().name);
 
     let description = 'none';
-    if (this.model.name === 'Survey on National Contributions to EOSC 2022') {
+    if (this.loadedModel().name === 'Survey on National Contributions to EOSC 2022') {
       description = 'end';
     }
     this.createDocumentDefinition(this.form, docDefinition, description);
 
-    pdfMake.createPdf(docDefinition).download(this.model.name);
+    pdfMake.createPdf(docDefinition).download(this.loadedModel().name);
   }
 
   documentDefinitionRecursion(fields: Field[], docDefinition: DocDefinition, description: string, descriptionAtEnd?: DocDefinition) {
@@ -346,33 +345,35 @@ export class SurveyComponent implements OnInit, OnChanges {
         && !field.form.description.text.includes('For example on curricula for data stewardship')
       ) {
         if (description === 'end') {
-          let questionNumber = null;
+          // pdfmake renders an empty string as it rendered null or undefined here: nothing.
+          let questionNumber = '';
           if (field.label.text) {
             questionNumber = field.label.text.split('. ')[0];
           }
           // let term = field.form.description.text.split('-')[0]
           const components = this.strip(field.form.description.text).split(' - ');
-          const content = {
+          const content: ContentText = {
             style: ['mt_3'],
             text: [
               questionNumber,
               ' ',
-              {text:  components.shift(), bold: true},
+              {text: components.shift() ?? '', bold: true},
               ' - ',
               components.join('-')
             ]
           };
           // descriptionAtEnd.content.push(new Content(questionNumber + ' ' + components.shift() + '-' + components.join('-'), ['mt_3']));
-          descriptionAtEnd.content.push(content);
+          // Called with description 'end' only together with a descriptionAtEnd document.
+          descriptionAtEnd!.content.push(content);
         }
         if (description === 'show')
           docDefinition.content.push(new Content(field.form.description.text, ['mt_3']));
       }
-      const answerValues = this.findVal(this.payload?.answer, field.name);
+      const answerValues = this.findVal(this.answers()?.answer, field.name);
       if (field.typeInfo.type === 'radio') {
         const values = field.typeInfo.values;
         // if (field.kind === 'conceal-reveal')
-        //   values = this.getModelData(this.model.sections, field.parent).typeInfo.values;
+        //   values = this.getModelData(this.loadedModel().sections, field.parent).typeInfo.values;
         for (const value of values) {
           const content = new Columns();
           if (value === answerValues?.[0]){
@@ -384,7 +385,7 @@ export class SurveyComponent implements OnInit, OnChanges {
           content.columns.push(new Content(value,['ms_1', 'mt_1']));
           docDefinition.content.push(content);
         }
-      } else if (field.typeInfo.type === 'checkbox') {
+      } else if (field.typeInfo.type === 'checkbox' || field.typeInfo.type === 'bool') {
         docDefinition.content.pop();
         const content = new Columns(['mx_1']);
         if (answerValues?.[0]) {
@@ -396,13 +397,14 @@ export class SurveyComponent implements OnInit, OnChanges {
         docDefinition.content.push(content);
       } else if (field.typeInfo.type === 'largeText' || field.typeInfo.type === 'richText') {
         if (answerValues?.[0]) {
-          docDefinition.content.push(new PdfTable(new TableDefinition([[this.strip(answerValues[0])]], ['*']), ['mt_1']));
+          docDefinition.content.push(new PdfTable(new TableDefinition([[this.strip(answerValues[0] as string)]], ['*']), ['mt_1']));
         } else {
           docDefinition.content.push(new PdfTable(new TableDefinition([['']],['*'], [48]), ['mt_1']));
         }
       } else if (field.typeInfo.type !== 'composite') {
         if (answerValues?.[0]) {
-          docDefinition.content.push(new PdfTable(new TableDefinition([[answerValues[0]]], ['*']), ['mt_1']));
+          // The answer as the form holds it, passed to pdfmake unchanged; text and numbers render as they are.
+          docDefinition.content.push(new PdfTable(new TableDefinition([[answerValues[0] as TableCell]], ['*']), ['mt_1']));
         } else if (field.form.placeholder) {
           docDefinition.content.push(new PdfTable(new TableDefinition([[{text: field.form.placeholder, color: 'gray'}]],['*']), ['mt_1']));
         } else {
@@ -417,14 +419,14 @@ export class SurveyComponent implements OnInit, OnChanges {
   createDocumentDefinition(group: UntypedFormGroup | UntypedFormArray, docDefinition: DocDefinition, description: string) {
     const descriptionsAtEnd = new DocDefinition();
 
-    if (this.model.name === 'Survey on National Contributions to EOSC 2022') {
+    if (this.loadedModel().name === 'Survey on National Contributions to EOSC 2022') {
       docDefinition.content.push(new Content('Definitions of key terms can be found in Appendix A', ['mt_3']));
     }
 
-    this.model.sections.sort((a, b) => a.order - b.order);
-    for (const section of this.model.sections) {
+    this.loadedModel().sections.sort((a, b) => a.order - b.order);
+    for (const section of this.loadedModel().sections) {
       section.subSections.sort((a, b) => a.order - b.order);
-      if (this.model.sections.length > 1) {
+      if (this.loadedModel().sections.length > 1) {
         docDefinition.content.push(new Content(section.name, ['chapterHeader']));
       }
 
@@ -438,13 +440,13 @@ export class SurveyComponent implements OnInit, OnChanges {
 
     }
 
-    if (this.model.name === 'Survey on National Contributions to EOSC 2022') {
+    if (this.loadedModel().name === 'Survey on National Contributions to EOSC 2022') {
 
       docDefinition.content.push(new Content('Appendix A', ['title']));
       docDefinition.content.push(...descriptionsAtEnd.content);
 
       docDefinition.content.push(new Content('Appendix B', ['title']));
-      const content = [
+      const content: PdfContent[] = [
         {
           style: ['mt_3'],
           text: ['Visit the ',
@@ -461,15 +463,16 @@ export class SurveyComponent implements OnInit, OnChanges {
 
   }
 
-  findVal(obj, key) {
+  /** Every value of key at the shallowest depth where it appears in obj, breadth first; null if none. */
+  findVal(obj: unknown, key: string): unknown[] | null {
     if (!obj)
       return null;
-    const seen = new Set(); let active = [obj];
+    const seen = new Set(); let active: object[] = [obj as object];
     while (active.length) {
-      const new_active = []; const found = [];
+      const new_active: object[] = []; const found: unknown[] = [];
       for (let i=0; i<active.length; i++) {
         Object.keys(active[i]).forEach(function(k){
-          const x = active[i][k];
+          const x = (active[i] as Record<string, unknown>)[k];
           if (k === key) {
             found.push(x);
           } else if (x && typeof x === 'object' &&
@@ -485,7 +488,7 @@ export class SurveyComponent implements OnInit, OnChanges {
     return null;
   }
 
-  strip(html){
+  strip(html: string): string {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     return doc.body.textContent || '';
   }
@@ -493,22 +496,6 @@ export class SurveyComponent implements OnInit, OnChanges {
   /** <-- Generate PDF **/
 
   /** other stuff --> **/
-  closeError() {
-    UIkit.alert('#errorAlert').close();
-    setTimeout(() => {
-      this.errorMessage = '';
-    }, 550);
-  }
-
-  closeSuccessAlert() {
-    setTimeout(() => {
-      UIkit.alert('#successAlert').close();
-    }, 4000);
-    setTimeout(() => {
-      this.successMessage = '';
-    }, 4550);
-  }
-
   getInitials(fullName: string) {
     return fullName.split(' ').map((n)=>n[0]).join('');
   }

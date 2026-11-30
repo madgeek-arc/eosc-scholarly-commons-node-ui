@@ -1,0 +1,266 @@
+@let providerBundle = bundle();
+@let servicesPage = services();
+@let resourceState = vocabularies()?.resourceState;
+@let totalPages = paging().totalPages;
+@let pages = paging().pages;
+@let page = currentPage();
+@let selected = selectedService();
+<div class="uk-section uk-section-xsmall filters">
+
+  <div class="uk-container uk-container-expand">
+    <div class="uk-flex uk-flex-middle">
+      <div class="uk-margin-small-right uk-text-muted">Filter by:</div>
+      @if (resourceState) {
+        <div class="uk-margin-small-right">
+          <ng-select id="selectStakeholder" (change)="filterSelection('status', status())"
+                     [items]="resourceState" [(ngModel)]="status"
+                     placeholder="Approvement status" bindLabel="name" bindValue="id" clearAllText="Clear"/>
+        </div>
+      }
+      <div class="uk-margin-small-right">
+        <ng-select id="validationStatus" (change)="filterSelection('active', activeStatus())"
+                   placeholder="Activation Status" [(ngModel)]="activeStatus" clearAllText="Clear">
+          <ng-option [value]="null">All activation statuses</ng-option>
+          <ng-option [value]="'true'">Active</ng-option>
+          <ng-option [value]="'false'">Inactive</ng-option>
+        </ng-select>
+      </div>
+      <div class="uk-divider-vertical uk-margin-left uk-margin-right filter-divider"></div>
+      <div class="uk-margin-small-right uk-text-muted">Sort by:</div>
+      <div class="uk-margin-small-right">
+        <ng-select id="order" [(ngModel)]="order" clearAllText="Clear" placeholder="Modification Order"
+                   (change)="this.updateURLParameters('sort', 'modifiedAt'); filterSelection('order', order())">
+          <ng-option [value]="'desc'">Most recently modified</ng-option>
+          <ng-option [value]="'asc'">Least recently modified</ng-option>
+        </ng-select>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="uk-section uk-section-xsmall uk-margin-bottom">
+  <div class="uk-container uk-container-expand">
+
+    @if (errorMessage()) {
+      <!-- UIkit closes the alert itself; hidden then clears the message, or a later error would fill a removed box. -->
+      <div class="uk-alert-danger" uk-alert role="alert" (hidden)="errorMessage.set(null)">
+        <button type="button" class="uk-alert-close" uk-close aria-label="Close"></button>
+        <pre class="uk-alert-danger">{{ errorMessage() }}</pre>
+      </div>
+    }
+
+    @if (servicesPage?.results?.length) {
+
+
+      <div class="uk-flex uk-flex-between uk-flex-middle uk-margin-bottom uk-margin-top">
+        <p class="big-text uk-margin-remove">
+          <span class="uk-text-bold">{{ servicesPage.total }}</span> Services, Page <span
+          class="uk-text-bold">{{ page }}</span> of {{ totalPages }}
+        </p>
+        <ul class="uk-pagination uk-visible@m">
+          @if (page > 2 && totalPages > 5) {
+            <li>
+              <a (click)="goToPage(0)"><span uk-pagination-previous></span><span uk-pagination-previous></span></a>
+            </li>
+          }
+          @if (page > 1) {
+            <li>
+              <a (click)="previousPage()"><span uk-pagination-previous></span></a>
+            </li>
+          }
+          @for (i of pages; track i) {
+            <li [class.uk-active]="i === page" [class.uk-animation-fade]="i === page">
+              <a (click)="goToPage(i - 1)">{{ i }}</a>
+            </li>
+          }
+          @if (page !== totalPages) {
+            <li>
+              <a (click)="nextPage()"><span uk-pagination-next></span></a>
+            </li>
+          }
+          @if (page < totalPages && totalPages > 5) {
+            <li>
+              <a (click)="goToPage(totalPages-1)"><span uk-pagination-next></span><span uk-pagination-next></span></a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="uk-grid uk-child-width-1-3 uk-grid-match uk-grid-small"
+           uk-height-match="target: > div > .uk-card > .uk-card-body">
+
+        @for (resourceInfo of servicesPage.results; track resourceInfo; let i = $index) {
+          <div class="uk-grid-margin">
+
+            <div class="uk-card service-list-card-dashboard">
+
+              <div class="uk-card-body uk-flex uk-flex-column uk-flex-between">
+                <div>
+                  <div class="uk-flex uk-flex-right">
+                    @if (resourceInfo?.active === false) {
+                      <div class="inactive">
+                        <div class="uk-label uk-margin-small-right">Inactive</div>
+                      </div>
+                    }
+                    @if (resourceInfo?.status === 'approved') {
+                      <div class="approved">
+                        <div class="uk-label">Approved</div>
+                      </div>
+                    }
+                    @if (resourceInfo?.status === 'pending') {
+                      <div class="pending">
+                        <div class="uk-label">Pending</div>
+                      </div>
+                    }
+                    @if (resourceInfo?.status === 'rejected') {
+                      <div class="rejected">
+                        <div class="uk-label">Rejected</div>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="uk-margin-top">
+                    <!-- eslint-disable-next-line @angular-eslint/template/prefer-ngsrc -- the API supplies this image, so its size is unknown: NgOptimizedImage needs width and height or fill -->
+                    <img src="{{getPayload(resourceInfo).logo}}" width="140" alt="">
+                  </div>
+
+                  <div class="uk-margin-top">
+                    <a class="uk-link"
+                       [routerLink]="['/service-dashboard', providerBundle.provider.id, getPayload(resourceInfo).id]">
+                      <h6 class="uk-text-blue">{{ getPayload(resourceInfo).name }}</h6>
+                    </a>
+                  </div>
+
+                  <div class="uk-margin-small-top">
+                    <p>
+                      <span class="uk-text-italic uk-text-muted uk-margin-small-right">Updated:</span>
+                      <span>{{ resourceInfo.metadata?.modifiedAt | date }}</span>
+                      <!--                <span class="uk-margin-small-right uk-margin-small-left">.</span>-->
+                      @if (resourceInfo.metadata?.registeredAt !== '0') {
+                        <span>
+                      <span class="uk-margin-small-right uk-margin-small-left uk-display-inline-block meta-bullet">•</span>
+                      <span class="uk-text-italic uk-text-muted uk-margin-small-right">Created:</span>
+                      <span>{{ resourceInfo.metadata?.registeredAt | date }}</span>
+                    </span>
+                      }
+                    </p>
+                  </div>
+
+                  <div class="uk-margin-top">
+                    <p [innerHTML]="getPayload(resourceInfo).extras['pitch']"></p>
+                  </div>
+                </div>
+
+                <!--              <div class="uk-flex uk-flex-middle uk-flex-between uk-margin-top">-->
+                <!--                <div class="uk-flex uk-flex-middle">-->
+                <!--                  <a class="uk-link uk-margin-right uk-flex uk-flex-middle" [routerLink]="['/edit', resourceInfo.id]">-->
+                <!--                    <span class="material-icons">edit</span>Update-->
+                <!--                  </a>-->
+                <!--                  <a class="uk-link uk-margin-right uk-flex uk-flex-middle">-->
+                <!--                    <span class="material-icons">hide_source</span>Deactivate-->
+                <!--                  </a>-->
+                <!--                </div>-->
+                <!--                <div>-->
+                <!--                  <a class="uk-link uk-flex uk-flex-middle">-->
+                <!--                    <span class="material-icons">delete</span>Delete-->
+                <!--                  </a>-->
+                <!--                </div>-->
+                <!--              </div>-->
+
+                <div class="uk-flex uk-flex-middle uk-flex-between uk-margin-top">
+                  <div class="uk-flex uk-flex-middle">
+                    <a class="uk-link uk-margin-right uk-flex uk-flex-middle"
+                       [routerLink]="['/service/edit', resourceInfo.id]">
+                      <span class="material-icons">edit</span>Update
+                    </a>
+                    @if (resourceInfo.status === 'approved') {
+                      <a class="uk-link uk-margin-right uk-flex uk-flex-middle"
+                         (click)="toggleServiceActive(resourceInfo)">
+                        @if (resourceInfo.active === false) {
+                          <span class="material-icons">hide_source</span>Activate
+                        }
+                        @if (resourceInfo.active === true) {
+                          <span class="material-icons">hide_source</span>Deactivate
+                        }
+                      </a>
+                    }
+                  </div>
+                  <div>
+                    <a class="uk-link uk-flex uk-flex-middle">
+                      <span class="material-icons" (click)="showDeletionModal(resourceInfo)">delete</span>
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        }
+
+      </div>
+
+      <ul class="uk-pagination uk-flex-right uk-margin">
+        @if (page > 2 && totalPages > 5) {
+          <li>
+            <a (click)="goToPage(0)"><span uk-pagination-previous></span><span uk-pagination-previous></span></a>
+          </li>
+        }
+        @if (page > 1) {
+          <li>
+            <a (click)="previousPage()"><span uk-pagination-previous></span></a>
+          </li>
+        }
+        @for (i of pages; track i) {
+          <li [class.uk-active]="i === page" [class.uk-animation-fade]="i === page">
+            <a (click)="goToPage(i-1)">{{ i }}</a>
+          </li>
+        }
+        @if (page !== totalPages) {
+          <li>
+            <a (click)="nextPage()"><span uk-pagination-next></span></a>
+          </li>
+        }
+        @if (page < totalPages && totalPages > 5) {
+          <li>
+            <a (click)="goToPage(totalPages-1)"><span uk-pagination-next></span><span uk-pagination-next></span></a>
+          </li>
+        }
+      </ul>
+
+    }
+  </div>
+</div>
+
+<div id="deletionModal" uk-modal>
+  @if (!loadingMessage) {
+    <div class="uk-modal-dialog uk-modal-header uk-h4">Delete Service</div>
+  }
+  @if (!loadingMessage) {
+    <div class="uk-modal-dialog uk-modal-body uk-margin-auto-vertical">
+      @if (selected) {
+        <div>
+          <h6>Are you sure you want to delete "{{ selected.service.name }}" ?</h6>
+          <p>Deleting a Service is an irreversible action.</p>
+        </div>
+      }
+      <div class="uk-text-right">
+        <button class="uk-button uk-button-secondary uk-modal-close uk-margin-small-right" type="button">Cancel</button>
+        @if (selected) {
+          <button class="uk-button uk-button-danger uk-modal-close" type="button" (click)="deleteService(selected)">
+            Delete
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @if (loadingMessage) {
+    <div>
+      <div class="loader-small uk-text-center uk-text-bold loading-message">
+        {{ loadingMessage }}
+      </div>
+      <!--    <div class="whiteFilm"></div>-->
+    </div>
+  }
+</div>

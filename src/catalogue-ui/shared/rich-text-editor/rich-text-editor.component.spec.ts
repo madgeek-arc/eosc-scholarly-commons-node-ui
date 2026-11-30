@@ -58,6 +58,14 @@ describe('RichTextEditorComponent', () => {
     expect(control().value).toBe('');
   });
 
+  it('keeps a table or an image that has no text yet', () => {
+    editor.commands.setContent('<table><tbody><tr><td><p></p></td></tr></tbody></table>', {emitUpdate: true});
+    expect(control().value).toContain('<table');
+
+    editor.commands.setContent('<img src="https://example.org/a.png">', {emitUpdate: true});
+    expect(control().value).toContain('<img src="https://example.org/a.png"');
+  });
+
   it('follows the control when its value is set from outside', () => {
     control().setValue('<h2>Title</h2>');
     expect(root.querySelector('.ProseMirror h2')?.textContent).toBe('Title');

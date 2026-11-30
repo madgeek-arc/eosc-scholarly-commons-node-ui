@@ -1,9 +1,16 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { HttpContext, HttpContextToken, HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+
+/**
+ * Set on a request whose 404 the caller handles itself, as in resource-catalogue-ui-openaire, whose services this app
+ * shares. This interceptor never redirects on a 404, so here it only keeps those services' calls the same.
+ */
+export const SKIP_NOT_FOUND_REDIRECT = new HttpContextToken<boolean>(() => false);
+export const skipNotFoundRedirect = () => new HttpContext().set(SKIP_NOT_FOUND_REDIRECT, true);
 
 /**
  * Handles failed API calls in one place. Every error reaches the caller as the original HttpErrorResponse, so each

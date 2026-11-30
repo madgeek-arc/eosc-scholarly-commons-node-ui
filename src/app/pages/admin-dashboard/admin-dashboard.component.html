@@ -1,3 +1,4 @@
+@let path = section()?.path;
 <div class="dashboard">
   <div id="sidebar_main_content"  class="sidebar_main_swipe sidebar_main_active">
     <aside id="sidebar_main">
@@ -35,11 +36,11 @@
               <div class="uk-flex uk-flex-middle uk-flex-between">
                 <div class="uk-flex uk-flex-middle">
                   <div class="titleIcon">
-                    <span class="material-icons uk-margin-small-right">{{titleIcon}}</span>
+                    <span class="material-icons uk-margin-small-right">{{section()?.icon}}</span>
                   </div>
                   <div class="uk-margin-left">
                     <div class="uk-text-meta uk-margin-remove">SuperAdmin Dashboard</div>
-                    <h5>All {{title}}</h5>
+                    <h5>All {{section()?.title}}</h5>
                   </div>
                 </div>
                 <div class="uk-flex">
@@ -57,7 +58,7 @@
           </div>
         </div>
       </div>
-      <router-outlet></router-outlet>
+      <router-outlet />
     </div>
   </div>
 </div>
@@ -68,8 +69,16 @@
     <button class="uk-modal-close-default" type="button" uk-close (click)="clearData()"></button>
     <div class="uk-modal-body">
       <h4 class="uk-modal-title">Invite provider</h4>
+      @if (inviteError(); as error) {
+        <!-- A line each, which wrap in the narrow modal where a pre would scroll. -->
+        <div class="uk-alert uk-alert-danger" role="alert">
+          @for (line of error.split('\n'); track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      }
       <form class="uk-form-stacked uk-margin-top">
-        @if (!invitationUrl) {
+        @if (!invitationUrl()) {
           <div class="uk-margin">
             <label class="uk-form-label" for="email">Email: </label>
             <div class="uk-form-controls">
@@ -77,11 +86,11 @@
             </div>
           </div>
         }
-        @if (invitationUrl) {
+        @if (invitationUrl()) {
           <div class="uk-margin">
             <label class="uk-form-label" for="email">Invitation url: </label>
             <div class="uk-form-controls">
-              <pre style="word-break: break-word;">{{invitationUrl}}</pre>
+              <pre class="uk-text-break">{{invitationUrl()}}</pre>
             </div>
           </div>
         }
@@ -89,18 +98,21 @@
 
       <!--      {{token.value | json}}-->
       <div class="uk-text-right">
-        @if (!invitationUrl) {
+        @if (!invitationUrl()) {
           <button class="uk-button uk-button-primary" type="button"
             [disabled]="inviteeEmail.invalid" (click)="getInvitationToken()">
             Create invitation token
           </button>
         }
-        @if (invitationUrl) {
-          <button class="uk-button uk-button-primary" type="button" title="copy to clipboard"
+        @if (invitationUrl()) {
+          <button class="uk-button uk-button-primary" type="button" title="Copy invitation link" aria-label="Copy invitation link"
             (click)="copyToClipboard()">
-            <span class="material-icons uk-text-middle">content_copy</span>
+            <span class="material-icons uk-text-middle" aria-hidden="true">{{copyStatus()?.copied ? 'check' : 'content_copy'}}</span>
           </button>
         }
+        <!-- Outside the button and always in the page, so screen readers announce what is written into it. -->
+        <span role="status" class="uk-margin-small-left" [class.uk-text-success]="copyStatus()?.copied"
+          [class.uk-text-danger]="copyStatus()?.copied === false">{{copyStatus()?.message}}</span>
       </div>
     </div>
   </div>

@@ -1,18 +1,19 @@
 /**
  * Created by stefania on 7/17/17.
  */
-export class PageContent {
+export interface PageContent {
     content: PositionContents;
     route: string;
     _id: string;
     name: string;
 }
 
+/** A page's help texts by position; the API leaves out a position that has none. */
 export interface PositionContents {
-    top: Content[];
-    right: Content[];
-    bottom: Content[];
-    left: Content[];
+    top?: Content[];
+    right?: Content[];
+    bottom?: Content[];
+    left?: Content[];
 }
 
 export interface Content {

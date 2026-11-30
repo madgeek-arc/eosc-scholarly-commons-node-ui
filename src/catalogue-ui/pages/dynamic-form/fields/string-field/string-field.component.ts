@@ -1,53 +1,62 @@
-import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, input, output, signal, DestroyRef } from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {formFieldRefresher} from '../../../../shared/form-refresh';
 import {Field, HandleBitSet} from '../../../../domain/dynamic-form-model';
-import {AbstractControl, UntypedFormArray, UntypedFormControl, UntypedFormGroup, FormGroupDirective} from '@angular/forms';
+import { AbstractControl, UntypedFormArray, UntypedFormControl, UntypedFormGroup, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import {FormControlService} from '../../../../services/form-control.service';
+import { SafeUrlPipe } from '../../../../shared/pipes/safeUrlPipe';
 
 @Component({
-  selector: 'app-string-url-email-field',
-  templateUrl: './string-field.component.html',
-  styles: ['.clear-style { height: 0 !important;}'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+    selector: 'app-string-url-email-field',
+    templateUrl: './string-field.component.html',
+    styles: ['.clear-style { height: 0 !important;}'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ReactiveFormsModule, SafeUrlPipe]
 })
 
 export class StringFieldComponent implements OnInit {
-  @Input() fieldData: Field;
-  @Input() editMode = false;
-  @Input() position?: number = null;
+  private rootFormGroup = inject(FormGroupDirective);
+  /** Refreshes this field when its controls change, whoever changes them. */
+  private readonly refresh = formFieldRefresher();
+  private destroyRef = inject(DestroyRef);
+  private formControlService = inject(FormControlService);
 
-  @Output() hasChanges = new EventEmitter<boolean>();
-  @Output() handleBitSets = new EventEmitter<Field>();
-  @Output() handleBitSetsOfComposite = new EventEmitter<HandleBitSet>();
+  readonly fieldData = input.required<Field>();
+  readonly editMode = input(false);
+  readonly position = input<number | null>(null);
+
+  readonly hasChanges = output<boolean>();
+  readonly handleBitSets = output<Field>();
+  readonly handleBitSetsOfComposite = output<HandleBitSet>();
 
   formControl!: UntypedFormControl;
   form!: UntypedFormGroup;
-  hideField: boolean = null;
-
-  constructor(private rootFormGroup: FormGroupDirective, private formControlService: FormControlService) {
-  }
+  readonly hideField = signal<boolean | null>(null);
 
   ngOnInit() {
-    if (this.position !== null) {
-      this.form = this.rootFormGroup.control.controls[this.position] as UntypedFormGroup;
+    const position = this.position();
+    if (position !== null) {
+      this.form = this.rootFormGroup.control.controls[position] as UntypedFormGroup;
     } else {
       this.form = this.rootFormGroup.control;
     }
-    this.formControl = this.form.get(this.fieldData.name) as UntypedFormControl;
+    this.formControl = this.form.get(this.fieldData().name) as UntypedFormControl;
+    this.refresh(this.formControl);
 
-    if(this.fieldData.form.dependsOn) {
-      // console.log(this.fieldData.form.dependsOn);
-      this.enableDisableField(this.form.get(this.fieldData.form.dependsOn.name).value, this.fieldData.form.dependsOn.value);
+    const dependsOn = this.fieldData().form.dependsOn;
+    if (dependsOn) {
+      // console.log(this.fieldData().form.dependsOn);
+      this.enableDisableField(this.form.get(dependsOn.name)!.value, dependsOn.value);
 
-      this.form.get(this.fieldData.form.dependsOn.name).valueChanges.subscribe(
+      this.form.get(dependsOn.name)!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
         value => {
-            this.enableDisableField(value, this.fieldData.form.dependsOn.value);
+            this.enableDisableField(value, dependsOn.value);
           },
         error => {console.error(error);}
       );
     }
 
-    // console.log(this.fieldData);
+    // console.log(this.fieldData());
     // console.log(this.form);
     // console.log(this.formControl);
   }
@@ -59,21 +68,24 @@ export class StringFieldComponent implements OnInit {
   }
 
   push() {
-    this.fieldAsFormArray().push(this.formControlService.createField(this.fieldData));
+    this.fieldAsFormArray().push(this.formControlService.createField(this.fieldData()));
   }
 
   remove(field: string, i: number) {
     this.fieldAsFormArray().removeAt(i);
   }
 
-  movedElement(e) {
+  /** UIkit's sortable fires moved on the list; its children carry their old position as id. */
+  movedElement(e: Event) {
     const newOrder: number[] = [];
-    e.target.childNodes.forEach(child => {
-      if (Number.isInteger((parseInt(child.id))))
-        newOrder.push(child.id);
+    (e.target as HTMLElement).childNodes.forEach(child => {
+      const id = (child as Element).id;
+      if (Number.isInteger((parseInt(id))))
+        // Number() compares and moves exactly as the id string did before.
+        newOrder.push(Number(id));
     });
     for (let i = 0; i < newOrder.length; i++) {
-      if (newOrder[i] != i && (newOrder[i] > i+1 || newOrder[i] < i)) {
+      if (newOrder[i] !== i && (newOrder[i] > i+1 || newOrder[i] < i)) {
         this.move(i, newOrder[i]);
         break;
       }
@@ -95,7 +107,7 @@ export class StringFieldComponent implements OnInit {
   }
 
   checkFormArrayValidity(position: number): boolean {
-    const formControl: AbstractControl = this.fieldAsFormArray()?.get([position]);
+    const formControl: AbstractControl | null = this.fieldAsFormArray()?.get([position]) ?? null;
     // console.log(formControl);
     // console.log(position);
     if (formControl)
@@ -123,14 +135,16 @@ export class StringFieldComponent implements OnInit {
     this.hasChanges.emit(true);
   }
 
-  enableDisableField(value, enableValue) {
-    if (value?.toString() == enableValue) {
+  /** value is the form value of the field this one depends on. */
+  enableDisableField(value: {toString(): string} | null | undefined, enableValue: string | null) {
+    // Compares as == did: the text when both are set, and an empty field matches a null enableValue.
+    if ((value?.toString() ?? null) === (enableValue ?? null)) {
       this.formControl.enable();
-      this.hideField = false;
+      this.hideField.set(false);
     } else {
       this.formControl.disable();
       this.formControl.reset();
-      this.hideField = true;
+      this.hideField.set(true);
       // maybe add this if the remaining empty fields are a problem
       // (this.formControl as unknown as FormArray).clear();
     }

@@ -1,66 +1,63 @@
 @if (form) {
-  <form [formGroup]="form" class="{{fieldData.form.display?.cssClasses}}" [ngClass]="{'uk-hidden clear-style': (hideField || !fieldData.form.display.visible)}">
-    <!--  {{fieldData.name | json}}-->
-    @if (fieldData.label?.text) {
-      <div class="uk-form-label uk-margin-bottom {{fieldData.label?.cssClasses}}"
-        [attr.for]="fieldData.name" style="{{fieldData.label.style}}">
-        {{fieldData.label?.text + (fieldData.form.mandatory ? ' (*)' : '')}}
+  <form [formGroup]="form" class="{{fieldData().form.display?.cssClasses}}" [class.uk-hidden]="(hideField() || !fieldData().form.display.visible)" [class.clear-style]="(hideField() || !fieldData().form.display.visible)">
+    <!--  {{fieldData().name | json}}-->
+    @if (fieldData().label?.text) {
+      <div class="uk-form-label uk-margin-bottom {{fieldData().label?.cssClasses}}"
+        [attr.for]="fieldData().name" [style]="fieldData().label.style">
+        {{fieldData().label?.text + (fieldData().form.mandatory ? ' (*)' : '')}}
       </div>
     }
-    @if (fieldData.form.description?.showLess) {
-      @if (fieldData.form.description.text) {
-        <div class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
-          style="{{fieldData.form.description.style}}">
-          <read-more-text [maxHeight]="46" [text]="fieldData.form.description.text"></read-more-text>
+    @if (fieldData().form.description?.showLess) {
+      @if (fieldData().form.description.text) {
+        <div class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData().form.description.cssClasses}}"
+          [style]="fieldData().form.description.style">
+          <read-more-text [maxHeight]="46" [text]="fieldData().form.description.text" />
         </div>
       }
     } @else {
-      @if (fieldData.form.description?.text) {
-        <div [innerHTML]="fieldData.form.description.text" style="{{fieldData.form.description.style}}"
-          class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}">
+      @if (fieldData().form.description?.text) {
+        <div [innerHTML]="fieldData().form.description.text" [style]="fieldData().form.description.style"
+          class="uk-form-description uk-margin-bottom uk-width-9-10 {{fieldData().form.description.cssClasses}}">
         </div>
       }
     }
-    @if (fieldData.typeInfo.multiplicity) {
+    @if (fieldData().typeInfo.multiplicity) {
       <div>
         <div uk-sortable="handle: .uk-sortable-handle" (moved)="movedElement($event)">
           @for (control of fieldAsFormArray().controls; track control; let i = $index) {
             <div id="{{i}}" class="uk-width-expand uk-grid">
               <div [formGroupName]="i" class="uk-width-9-10 uk-margin-medium-left"
-                [ngClass]="{'uk-margin-bottom formGroupElement': $safeNavigationMigration(fieldData.form.display?.hasBorder)}">
+                [class.uk-margin-bottom]="fieldData().form.display?.hasBorder" [class.formGroupElement]="fieldData().form.display?.hasBorder">
                 @if (fieldAsFormArray().length > 1) {
                   <div class="uk-flex uk-flex-right">
                     <span class="uk-sortable-handle uk-text-center" uk-icon="icon: move"></span>
                   </div>
                 }
-                @for (control of fieldData?.subFields; track control; let j = $index) {
+                @for (control of fieldData()?.subFields; track control; let j = $index) {
                   <div>
                     <div class="">
                       @if (control.typeInfo.type === 'composite') {
                         <div>
-                          <app-composite-field [fieldData]="control" [subVocabularies]="subVocabularies" [readonly]="readonly"
-                            [vocabularies]="vocabularies" (hasChanges)="unsavedChangesPrompt()"
+                          <app-composite-field [fieldData]="control" [subVocabularies]="subVocabularies()" [readonly]="readonly()"
+                            [vocabularies]="vocabularies()" (hasChanges)="unsavedChangesPrompt()"
                             [position]="i" (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-composite-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'chooseOne') {
                         <div>
-                          <app-choose-one [fieldData]="control" [subVocabularies]="subVocabularies"
-                            [vocabularies]="vocabularies" (hasChanges)="unsavedChangesPrompt()"
+                          <app-choose-one [fieldData]="control" [subVocabularies]="subVocabularies()"
+                            [vocabularies]="vocabularies()" (hasChanges)="unsavedChangesPrompt()"
                             [position]="i" (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-choose-one>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'vocabulary' || control.typeInfo.type === 'select') {
                         <div class="uk-form-controls uk-margin-medium-top">
-                          <app-vocabulary-field [fieldData]="control" [subVocabularies]="subVocabularies"
-                            [vocabularies]="vocabularies" (hasChanges)="unsavedChangesPrompt()"
+                          <app-vocabulary-field [fieldData]="control" [subVocabularies]="subVocabularies()"
+                            [vocabularies]="vocabularies()" (hasChanges)="unsavedChangesPrompt()"
                             [position]="i" (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-vocabulary-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'string' || control.typeInfo.type === 'email'||
@@ -69,56 +66,49 @@
                         <div>
                           <app-string-url-email-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-string-url-email-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'number') {
                         <div>
                           <app-number-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-number-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'checkbox') {
                         <div class="uk-form-controls">
                           <app-checkbox-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-checkbox-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'largeText') {
                         <div>
                           <app-large-text-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-large-text-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'radio') {
                         <div class="uk-form-controls">
                           <app-radio-button-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
-                            (handleBitSets)="handleBitsetOfChildren($event)" [readonly]="readonly"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-radio-button-field>
+                            (handleBitSets)="handleBitsetOfChildren($event)" [readonly]="readonly()"
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'richText') {
                         <div class="uk-form-controls">
                           <app-rich-text-field [fieldData]="control" [position]="i"  (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-rich-text-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                       @if (control.typeInfo.type === 'date') {
                         <div>
                           <app-date-field [fieldData]="control" [position]="i" (hasChanges)="unsavedChangesPrompt()"
                             (handleBitSets)="handleBitsetOfChildren($event)"
-                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                          </app-date-field>
+                            (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                         </div>
                       }
                     </div>
@@ -137,7 +127,7 @@
                   </div>
                   <div class="uk-padding-small">
                     <a class="remove-element"
-                      (click)="remove(i); updateBitSetOfComposite(fieldData, i); unsavedChangesPrompt();">
+                      (click)="remove(i); updateBitSetOfComposite(fieldData(), i); unsavedChangesPrompt();">
                       <span class="material-icons">clear</span>
                     </a>
                   </div>
@@ -148,40 +138,37 @@
         </div>
         @if (form.enabled) {
           <div class="uk-width-9-10 uk-text-center uk-margin-top uk-margin-bottom">
-            <a class="add-new-element uk-flex uk-flex-middle uk-flex-center" (click)="pushComposite(fieldData)">
-              <span class="material-icons">add</span>Add &nbsp;<span [innerHTML]="fieldData.label.text"></span>
+            <a class="add-new-element uk-flex uk-flex-middle uk-flex-center" (click)="pushComposite(fieldData())">
+              <span class="material-icons">add</span>Add &nbsp;<span [innerHTML]="fieldData().label.text"></span>
             </a>
           </div>
         }
       </div>
     } @else {
-      <div class="uk-width-1-1 uk-display-inline-block" [ngClass]="{'uk-margin-bottom formGroupElement': $safeNavigationMigration(fieldData.form.display?.hasBorder)}">
-        @for (control of fieldData?.subFields; track control; let j = $index) {
+      <div class="uk-width-1-1 uk-display-inline-block" [class.uk-margin-bottom]="fieldData().form.display?.hasBorder" [class.formGroupElement]="fieldData().form.display?.hasBorder">
+        @for (control of fieldData()?.subFields; track control; let j = $index) {
           <div>
             <div class="">
               @if (control.typeInfo.type === 'composite') {
                 <div>
-                  <app-composite-field [fieldData]="control" [subVocabularies]="subVocabularies" [vocabularies]="vocabularies"
+                  <app-composite-field [fieldData]="control" [subVocabularies]="subVocabularies()" [vocabularies]="vocabularies()"
                     (handleBitSets)="handleBitsetOfChildren($event)" (hasChanges)="unsavedChangesPrompt()"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-composite-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'chooseOne') {
                 <div>
-                  <app-choose-one [fieldData]="control" [subVocabularies]="subVocabularies" [vocabularies]="vocabularies"
+                  <app-choose-one [fieldData]="control" [subVocabularies]="subVocabularies()" [vocabularies]="vocabularies()"
                     (handleBitSets)="handleBitsetOfChildren($event)" (hasChanges)="unsavedChangesPrompt()"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-choose-one>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'vocabulary' || control.typeInfo.type === 'select') {
                 <div class="uk-form-controls uk-margin-medium-top">
-                  <app-vocabulary-field [fieldData]="control" [subVocabularies]="subVocabularies"
-                    [vocabularies]="vocabularies" (hasChanges)="unsavedChangesPrompt()"
+                  <app-vocabulary-field [fieldData]="control" [subVocabularies]="subVocabularies()"
+                    [vocabularies]="vocabularies()" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-vocabulary-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'string' || control.typeInfo.type === 'url' ||
@@ -190,62 +177,54 @@
                 <div>
                   <app-string-url-email-field [fieldData]="control" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-string-url-email-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'number') {
                 <div>
                   <app-number-field [fieldData]="control" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-number-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'checkbox') {
                 <div class="uk-form-controls">
                   <app-checkbox-field [fieldData]="control" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-checkbox-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'largeText') {
                 <div class="uk-form-controls">
-                  <app-large-text-field [fieldData]="control" [readonly]="readonly" (hasChanges)="unsavedChangesPrompt()"
+                  <app-large-text-field [fieldData]="control" [readonly]="readonly()" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-large-text-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'richText') {
                 <div class="uk-form-controls">
                   <app-rich-text-field [fieldData]="control" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-rich-text-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'radio') {
                 <div class="uk-form-controls">
-                  <app-radio-button-field [fieldData]="control" [readonly]="readonly" (hasChanges)="unsavedChangesPrompt()"
+                  <app-radio-button-field [fieldData]="control" [readonly]="readonly()" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-radio-button-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'date') {
                 <div>
                   <app-date-field [fieldData]="control" (hasChanges)="unsavedChangesPrompt()"
                     (handleBitSets)="handleBitsetOfChildren($event)"
-                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)">
-                  </app-date-field>
+                    (handleBitSetsOfComposite)="handleCompositeBitsetOfChildren($event)" />
                 </div>
               }
               @if (control.typeInfo.type === 'radioGrid') {
                 <div>
-                  <app-radio-grid [fieldData]="control">
-                  </app-radio-grid>
+                  <app-radio-grid [fieldData]="control" />
                 </div>
               }
             </div>
@@ -253,13 +232,13 @@
         }
       </div>
     }
-    @if (fieldData.form.suggestion?.text) {
+    @if (fieldData().form.suggestion?.text) {
       <div class="uk-margin-top">
-        <div class="uk-suggestion uk-width-9-10 {{fieldData.form.suggestion.cssClasses}}" style="{{fieldData.form.suggestion.style}}"
-          [innerHTML]="fieldData.form.suggestion.text">
+        <div class="uk-suggestion uk-width-9-10 {{fieldData().form.suggestion.cssClasses}}" [style]="fieldData().form.suggestion.style"
+          [innerHTML]="fieldData().form.suggestion.text">
         </div>
       </div>
     }
   </form>
 }
-<!--<pre>{{fieldData | json}}</pre>-->
+<!--<pre>{{fieldData() | json}}</pre>-->

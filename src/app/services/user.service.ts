@@ -1,8 +1,8 @@
-import { inject, Injectable } from '@angular/core';
-import { environment } from '../../environments/environment';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { UserInfo } from '../entities/userInfo';
-import { Provider } from '../entities/eic-model';
+import { Injectable, inject } from '@angular/core';
+import {environment} from '../../environments/environment';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {UserInfo} from '../entities/userInfo';
+import {Provider} from '../entities/eic-model';
 
 @Injectable({providedIn: 'root'})
 export class UserService {
@@ -15,7 +15,7 @@ export class UserService {
   }
 
   getMyProviders() {
-    return this.http.get<Provider[]>(this.base + '/providers/my');
+    return this.http.get<Provider[]>(this.base + '/node/providers/my', {withCredentials: true});
   }
 
   getInvitationToken(email: string) {

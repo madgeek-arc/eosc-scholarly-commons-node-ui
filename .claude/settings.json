@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/admin-sync.mjs\" ../resource-catalogue-ui-openaire",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

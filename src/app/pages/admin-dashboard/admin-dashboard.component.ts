@@ -1,151 +1,139 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet} from '@angular/router';
-import {UserService} from '../../services/user.service';
-import {UserInfo} from '../../entities/userInfo';
-import {ReactiveFormsModule, UntypedFormBuilder, UntypedFormControl, Validators} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { EMPTY } from 'rxjs';
+import { catchError, filter, map } from 'rxjs/operators';
+import { UserService } from '../../services/user.service';
+import { apiErrorMessage } from '../../shared/api-error-message';
 
+const sections = [
+  {path: 'services', icon: 'grid_view', title: 'Services'},
+  {path: 'datasources', icon: 'grid_view', title: 'Datasource Subprofiles'},
+  {path: 'providers', icon: 'real_estate_agent', title: 'Providers'}
+];
 
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: 'admin-dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, RouterLink, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterOutlet, ReactiveFormsModule]
 })
-
-export class AdminDashboardComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class AdminDashboardComponent {
   private router = inject(Router);
   private userService = inject(UserService);
-  private fb = inject(UntypedFormBuilder);
 
+  /** Set on each navigation; any URL that names neither services nor datasources shows the providers. */
+  readonly section = toSignal(this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd),
+    map(event => sections.find(section => section.path === 'providers' || event.url.includes(section.path)))
+  ), {initialValue: null});
 
-  userInfo: UserInfo = null;
-  inviteeEmail: UntypedFormControl = this.fb.control(null, [Validators.email, Validators.required]);
-  invitationUrl: string = null;
+  private readonly userInfo = toSignal(this.userService.getUserInfo().pipe(
+    catchError(error => {
+      console.error(error);
+      return EMPTY;
+    })
+  ), {initialValue: null});
 
-  path: string = null;
+  readonly canInvite = computed(() => {
+    const roles: string[] = this.userInfo()?.roles ?? [];
+    return roles.includes('ADMIN') || roles.includes('ONBOARDING_TEAM');
+  });
 
-  titleIcon: string = null;
-  title: string = null;
+  readonly inviteeEmail = new FormControl<string | null>(null, [Validators.email, Validators.required]);
+  readonly invitationUrl = signal<string | null>(null);
+  /** Why the last attempt to create an invitation failed, until the next attempt or the modal closes. */
+  readonly inviteError = signal<string | null>(null);
+  /** The last copy's result while it shows. */
+  readonly copyStatus = signal<{copied: boolean; message: string} | null>(null);
+  private copyStatusTimer?: ReturnType<typeof setTimeout>;
+  private lastCopyMessage = '';
 
   constructor() {
-    this.router.events.subscribe(event => {
-        if (event instanceof NavigationEnd) {
-          if (event.url.includes('services')) {
-            this.path = 'services';
-            this.titleIcon = 'grid_view';
-            this.title = 'Services';
-          } else if (event.url.includes('datasources')) {
-            this.path = 'datasources';
-            this.titleIcon = 'grid_view';
-            this.title = 'Datasource Subprofiles';
-          } else {
-            this.path = 'providers';
-            this.titleIcon = 'real_estate_agent';
-            this.title = 'Providers';
-          }
-        }
-      }
-    );
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copyStatusTimer));
   }
-
-  ngOnInit() {
-    this.userService.getUserInfo().subscribe(
-      res => {this.userInfo = res;},
-      error => {console.error(error);}
-    );
-    // this.route.params.subscribe(
-    //   params => {
-    //     this.providerId = params['providerId'];
-    //     if (this.providerId) {
-    //       this.providerService.getProviderBundle(this.providerId).subscribe(
-    //         res => {this.providerBundle = res},
-    //         error => {console.error(error)}
-    //       );
-    //     }
-    //   }
-    // );
-  }
-
-  // onActivate(componentReference) {
-  //   componentReference.providerBundle = this.providerBundle;
-  // }
 
   toggleSidebar() {
-    const el: HTMLElement = document.getElementById('sidebar_toggle');
-    if(!el.classList.contains('closed')) {
-      el.classList.add('closed');
-      const el1: HTMLElement = document.getElementById('sidebar_main_content');
-      el1.classList.remove('sidebar_main_active');
-      el1.classList.add('sidebar_main_inactive');
-    } else {
-      el.classList.remove('closed');
-      const el1: HTMLElement = document.getElementById('sidebar_main_content');
-      el1.classList.add('sidebar_main_active');
-      el1.classList.remove('sidebar_main_inactive');
-    }
-  }
-
-  canInvite() {
-    if (this.userInfo) {
-      if (this.userInfo.roles.includes('ADMIN') || this.userInfo.roles.includes('ONBOARDING_TEAM'))
-        return true;
-    }
-    return false;
+    // Both are in this component's template, which is shown whenever the toggle can be clicked.
+    const toggle = document.getElementById('sidebar_toggle')!;
+    const content = document.getElementById('sidebar_main_content')!;
+    const closing = !toggle.classList.contains('closed');
+    toggle.classList.toggle('closed', closing);
+    content.classList.toggle('sidebar_main_active', !closing);
+    content.classList.toggle('sidebar_main_inactive', closing);
   }
 
   getInvitationToken() {
-    this.userService.getInvitationToken(this.inviteeEmail.value).subscribe(
-      res=> {
-        this.invitationUrl = location.origin + '/join/' + res;
-        // console.log(this.invitationUrl);
-      },
-      error => {console.error(error);}
-    );
+    const email = this.inviteeEmail.value;
+    // The button is disabled while the email is invalid, and a required email is never null.
+    if (!email) {
+      return;
+    }
+    this.inviteError.set(null);
+    this.userService.getInvitationToken(email).subscribe({
+      next: token => this.invitationUrl.set(location.origin + '/join/' + token),
+      error: error => this.inviteError.set(apiErrorMessage(error, 'Creating the invitation failed'))
+    });
   }
 
   clearData() {
     this.inviteeEmail.reset(null);
-    this.invitationUrl = null;
+    this.invitationUrl.set(null);
+    this.inviteError.set(null);
+    clearTimeout(this.copyStatusTimer);
+    this.copyStatus.set(null);
   }
 
-  copyToClipboard() {
-    // navigator clipboard api needs a secure context (https)
-    if (!navigator.clipboard) {
-      this.fallbackCopyTextToClipboard(this.invitationUrl);
+  async copyToClipboard() {
+    const url = this.invitationUrl();
+    // The copy button only shows once there is a link.
+    if (!url) {
       return;
     }
-    navigator.clipboard.writeText(this.invitationUrl).then( ()=> {
-      // this.title = 'copied to clipboard';
-      // console.log('Async: Copying to clipboard was successful!');
-    }).catch((err)=> {
-      console.error('Async: Could not copy text: ', err);
-    });
-  }
-
-  fallbackCopyTextToClipboard(text) { // this is deprecated support is not guaranteed
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-
-    // Avoid scrolling to bottom
-    textArea.style.top = '0';
-    textArea.style.left = '0';
-    textArea.style.position = 'fixed';
-
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-
+    let copied: boolean;
     try {
-      document.execCommand('copy');
-      // this.title = 'copied to clipboard';
-      // const msg = successful ? 'successful' : 'unsuccessful';
-      // console.log('Fallback: Copying text command was ' + msg);
-    } catch (err) {
-      console.error('Fallback: Oops, unable to copy', err);
+      // Without a secure context (https or localhost) navigator.clipboard is missing and this throws at once,
+      // still inside the click, as legacyCopy needs; the write also rejects when the browser denies it.
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      copied = legacyCopy(url);
     }
-
-    document.body.removeChild(textArea);
+    this.reportCopy(copied);
   }
 
+  /** Shows the result beside the button, in the status region screen readers announce, and clears it after a while. */
+  private reportCopy(copied: boolean) {
+    clearTimeout(this.copyStatusTimer);
+    let message = copied ? 'Copied' : 'Copy failed';
+    // VoiceOver skips a message equal to its last one, even when the region was cleared in between.
+    if (message === this.lastCopyMessage) {
+      message += '\u00A0';
+    }
+    this.lastCopyMessage = message;
+    this.copyStatus.set({copied, message});
+    this.copyStatusTimer = setTimeout(() => this.copyStatus.set(null), 2000);
+  }
+}
+
+/** The deprecated execCommand('copy'), for when the clipboard API is missing or refuses; false when it did not copy. */
+function legacyCopy(text: string): boolean {
+  const previousFocus = document.activeElement as HTMLElement | null;
+  const field = Object.assign(document.createElement('textarea'), {value: text});
+  field.setAttribute('readonly', '');
+  // UIkit override attempted: uk-hidden and uk-invisible take the field out of selection, so execCommand would copy
+  // nothing; opacity hides it and keeps it selectable, and fixed at the top it does not scroll the page.
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    // Selecting the field can move the focus; give it back to the button.
+    previousFocus?.focus({preventScroll: true});
+  }
 }

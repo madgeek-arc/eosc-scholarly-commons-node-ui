@@ -13,7 +13,7 @@
           <button type="button" class="uk-button uk-button-default uk-button-small" [class.uk-active]="button.active?.()"
                   [attr.aria-pressed]="button.active ? button.active() : null" [attr.aria-label]="button.title"
                   [title]="button.title" [disabled]="!isEnabled(button)" (click)="button.run()">
-            <span class="material-icons">{{ button.icon }}</span>
+            <i class="fa {{ button.icon }}" aria-hidden="true"></i>
           </button>
         }
       </div>
