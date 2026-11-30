@@ -78,6 +78,34 @@ const appRoutes: Routes = [
     }
   },
 
+  // The provider and service dashboards, the provider form and the invitation link, as in resource-catalogue-ui-openaire.
+  {
+    path: 'provider',
+    title: 'Provider',
+    loadChildren: () => import('./pages/provider/provider.routes').then(m => m.PROVIDER_ROUTES),
+    canActivate: [authGuard],
+    data: {
+      noindex: true
+    }
+  },
+  {
+    path: 'service-dashboard',
+    title: 'Service dashboard',
+    loadChildren: () => import('./pages/service-dashboard/service-dashboard.routes').then(m => m.SERVICE_DASHBOARD_ROUTES),
+    canActivate: [authGuard],
+    data: {
+      noindex: true
+    }
+  },
+  {
+    path: 'join/:token',
+    title: 'Join',
+    loadComponent: () => import('./pages/provider/join/provider-join.component').then(m => m.ProviderJoinComponent),
+    canActivate: [authGuard],
+    data: {
+      noindex: true
+    }
+  },
   {
     path: 'discover',
     title: 'Discover services',

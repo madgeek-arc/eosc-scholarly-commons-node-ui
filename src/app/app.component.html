@@ -1,7 +1,12 @@
 <div class="uk-offcanvas-content">
   <app-sc-top-menu/>
   <router-outlet></router-outlet>
-  <app-sc-footer/>
+  @if (!dashboardView()) {
+    <app-sc-footer/>
+  } @else {
+    <div class="dashboard-footer">
+      <app-sc-footer/>
+    </div>
+  }
   <app-sc-consent-banner/>
 </div>
-
