@@ -1,0 +1,8 @@
+# Files in this folder that may differ between resource-catalogue-ui-openaire and eosc-scholarly-commons-node-ui.
+# Every other file, this one included, is identical in both repos. See CLAUDE.md.
+#
+# One entry per line: <path relative to this folder>  <why it differs>
+# A path ending in / covers a whole subfolder. Keep each difference small, and remove the entry once the files match.
+#
+# Example:
+# admin-dashboard.component.html  the fork has no datasources tab
