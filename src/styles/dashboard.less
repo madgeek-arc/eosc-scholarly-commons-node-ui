@@ -1,0 +1,269 @@
+//
+// The dashboards' frame (the side menu, its toggle, the content beside it and the header above the content), their
+// list cards and their history timeline. Ported from resource-catalogue-ui-openaire's src/styles/sidebar.less,
+// dashboard.less, history-timeline.less and openaire-custom.less, in this theme's colours.
+//
+// The admin, provider and service dashboards share this markup with that repo, the admin one byte for byte
+// (src/app/pages/admin-dashboard/CLAUDE.md), and it styles them by ids and classes from one global file, so the
+// rules are global here too: the admin dashboard has no stylesheet of its own to put them in, and one added in the
+// shared folder would be loaded in that repo as well.
+//
+// It is imported by styles.less after the theme, whose variables it uses. It doesn't import them itself, as
+// src/styles/mixins.less does for the components: in the global stylesheet that would set UIkit's defaults again
+// after the theme's.
+//
+
+@dashboard-sidebar-width: 320px;
+// The header (.sc-top-menu) is sticky at the top, 83px tall at every width: a 50px logo, 16px padding above and
+// below, and a 1px border. Unlike resource-catalogue-ui-openaire's fixed header it stays in the page's flow, so
+// only the fixed side menu starts below it, and the content needs no top margin.
+@dashboard-header-height: 83px;
+@dashboard-transition: 280ms cubic-bezier(.4, 0, .2, 1);
+@dashboard-toggle-size: 35px;
+
+// UIkit override attempted: uk-offcanvas (mode: push or reveal) slides a panel in over the page from a button, but
+// it opens and closes on demand and covers the full height, header included; this menu is open by default, starts
+// below the header and keeps the content beside it. The template is shared with the other repo, so it stays as is.
+#sidebar_main {
+  position: fixed;
+  top: @dashboard-header-height;
+  z-index: 1;
+  width: @dashboard-sidebar-width;
+  height: calc(100% - @dashboard-header-height);
+  display: flex;
+  flex-direction: column;
+  background: @global-background;
+  box-shadow: 0 0 16px 2px rgba(0, 0, 0, 0.16);
+  transform: translate3d(-@dashboard-sidebar-width, 0, 0);
+  transition: transform @dashboard-transition;
+}
+
+.sidebar_main_active #sidebar_main {
+  transform: translate3d(0, 0, 0);
+}
+
+.sidebar_main_active #page_content {
+  margin-left: @dashboard-sidebar-width;
+}
+
+// UIkit override attempted: uk-nav-default lists links, but marks the active one only by colour, has no padding on
+// the items and no room for the icon tile below; its @nav-default-* variables would change every uk-nav-default.
+#sidebar_main .menu_section {
+  flex: 1;
+  overflow: auto;
+  padding: 35px 0 20px;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  > ul > li > a {
+    display: block;
+    padding: 8px 25px;
+    font-size: @global-small-font-size;
+    color: @global-emphasis-color;
+  }
+
+  > ul > li.current_section > a {
+    font-weight: bold;
+  }
+
+  .material-icons {
+    padding: 3px;
+    border-radius: 6px;
+    color: @global-muted-color;
+  }
+
+  .current_section .material-icons {
+    background: @global-primary-gradient;
+    color: @global-inverse-color;
+  }
+}
+
+// UIkit override attempted: uk-icon-button is the round button, but it is not positioned or fixed, and its icon
+// can't turn; the toggle sits on the menu's edge, halfway down, and its arrow turns when the menu closes.
+// The menu's transform makes it the toggle's containing block, so the toggle moves with the menu: it sits on the
+// open menu's edge, and 18px from the window's edge when the menu is closed.
+#sidebar_main #sidebar_toggle {
+  position: fixed;
+  top: 50%;
+  left: @dashboard-sidebar-width;
+  z-index: 2;
+  width: @dashboard-toggle-size;
+  height: @dashboard-toggle-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid @global-border;
+  border-radius: 500px;
+  background: @global-background;
+  color: @global-emphasis-color;
+  box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: left 0.25s linear;
+
+  &::before {
+    content: '\e5cb'; // Material Icons chevron_left
+    font-family: 'Material Icons';
+    font-size: 25px;
+    transition: transform 0.25s linear;
+  }
+
+  &:hover {
+    background: @primary-dark-color;
+    color: @global-inverse-color;
+  }
+
+  &.closed {
+    left: @dashboard-sidebar-width + 18px;
+
+    &::before {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+// UIkit override attempted: uk-section-xsmall and uk-container set the header's padding, but UIkit has no class for
+// a bottom border alone (uk-border-* are radii); the icon tile matches the side menu's current one.
+.services-provider-header {
+  padding-top: 20px;
+  border-bottom: 1px solid @global-border;
+
+  .titleIcon .material-icons {
+    padding: 3px;
+    border-radius: 6px;
+    background: @global-primary-gradient;
+    color: @global-inverse-color;
+    font-size: 56px;
+  }
+
+  .titleLogo {
+    padding: 10px 20px;
+    border: 1px solid @global-border;
+    border-radius: 6px;
+    background: @global-background;
+  }
+}
+
+// UIkit override attempted: as above, no class for a bottom border alone.
+.dashboard .filters {
+  border-bottom: 1px solid @global-border;
+}
+
+//
+// Lists: the admin and provider dashboards' resource lists
+//
+
+// The shared templates call the primary button and text colour uk-button-blue and uk-text-blue; here they are this
+// theme's primary button and primary text.
+.uk-button-blue:extend(.uk-button-primary all) {}
+.uk-text-blue:extend(.uk-text-primary all) {}
+
+// UIkit override attempted: uk-text-large is 20px with a 1.5 line height; the count above a list is 22px on 29px.
+p.big-text {
+  font-size: 22px;
+  line-height: 29px;
+}
+
+// UIkit override attempted: uk-card-default has a shadow and no border, and uk-card-small changes the padding; a
+// list card is flat, with a 1px border, and its text is small.
+.service-list-card-dashboard {
+  font-size: @global-small-font-size;
+  line-height: 22px;
+  background: @global-background;
+  border: 1px solid @global-border;
+  border-radius: 6px;
+}
+
+//
+// History: the provider and service dashboards' timeline of updates
+//
+
+@dashboard-timeline-image-size: 50px;
+
+// UIkit override attempted: UIkit has no timeline; uk-grid with uk-flex-right on every other item can alternate the
+// cards, but not draw the bar down the middle, the dots on it or the arrows that point at them.
+.al_timeline {
+  position: relative;
+  padding: 24px 20px 32px;
+  font-size: 80%;
+
+  // The bar down the middle.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    margin-left: -2px;
+    background: @global-primary-background;
+  }
+}
+
+.al_timeline_block {
+  // Clears the floated card.
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+
+  & + * {
+    margin-top: 10px;
+  }
+
+  // Every other card on the right.
+  &:nth-child(2n) .al_timeline_content {
+    float: right;
+
+    &::after {
+      right: auto;
+      left: -20px;
+      border-left-color: transparent;
+      border-right-color: @global-background;
+    }
+  }
+}
+
+// The dot on the bar.
+.al_timeline_image {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  width: @dashboard-timeline-image-size;
+  height: @dashboard-timeline-image-size;
+  margin-top: 20px;
+  margin-left: -(@dashboard-timeline-image-size / 2);
+  border-radius: 50%;
+  background: @global-primary-background;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+
+  > .material-icons {
+    color: @global-inverse-color;
+    font-size: 30px;
+  }
+}
+
+// The card, with an arrow pointing at the bar.
+.al_timeline_content {
+  position: relative;
+  box-sizing: border-box;
+  width: 44%;
+  padding: 25px 30px;
+  border-radius: 4px;
+  background: @global-background;
+  box-shadow: 0 3px 30px rgba(0, 0, 0, 0.09), 0 3px 30px rgba(0, 0, 0, 0.06);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 35px;
+    right: -20px;
+    border: 10px solid transparent;
+    border-left-color: @global-background;
+  }
+}
