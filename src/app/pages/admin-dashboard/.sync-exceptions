@@ -6,3 +6,7 @@
 #
 # Example:
 # admin-dashboard.component.html  the fork has no datasources tab
+
+services/all-services.component.ts        OpenAIRE and Scholarly Node channel actions, only in resource-catalogue-ui-openaire
+services/all-services.component.html      the channel items in the kebab menu, only in resource-catalogue-ui-openaire
+services/all-services.channels.spec.ts    tests the channel actions, only in resource-catalogue-ui-openaire
