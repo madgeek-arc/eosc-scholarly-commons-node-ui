@@ -162,39 +162,47 @@
               </div>
 
               <div class="uk-flex uk-flex-middle uk-flex-between uk-margin-top">
-                <div class="uk-flex uk-flex-middle">
-                  <a class="uk-link uk-margin-right uk-flex uk-flex-middle" [routerLink]="['/service/edit', resourceInfo.id]">
-                    <span class="material-icons">edit</span>Update
-                  </a>
-                  @if (resourceInfo.status==='approved') {
-<a class="uk-link uk-margin-right uk-flex uk-flex-middle" (click)="toggleServiceActive(resourceInfo)">
-                    @if (resourceInfo.active === false) {
-<span class="material-icons">hide_source</span>Activate
-}
-                    @if (resourceInfo.active === true) {
-<span class="material-icons">hide_source</span>Deactivate
-}
-                  </a>
-}
-                  <a class="uk-link uk-flex uk-flex-middle" (click)="showDeletionModal(resourceInfo)">
-                    <ng-container><span class="material-icons">delete</span>Delete</ng-container>
-                  </a>
-                </div>
-                @if (resourceInfo.status==='pending') {
-<div class="uk-flex uk-flex-middle">
-                  <button class="uk-button uk-button-link"><span class="material-icons">more_vert</span></button>
-                  <div uk-dropdown="mode: click">
+                <a class="uk-link uk-flex uk-flex-middle" [routerLink]="['/service/edit', resourceInfo.id]">
+                  <span class="material-icons">edit</span>Update
+                </a>
+                <div>
+                  <button type="button" class="uk-button uk-button-link" [attr.aria-label]="'Actions for ' + resourceInfo.service.name">
+                    <span class="material-icons" aria-hidden="true">more_vert</span>
+                  </button>
+                  <div uk-dropdown="mode: click; pos: bottom-right">
                     <ul class="uk-nav uk-dropdown-nav uk-drop-close">
-                      <li (click)="verifyService(resourceInfo.id, true, 'approved')" class="uk-margin-bottom">
-                        <a><i class="fa fa-thumbs-o-up fa-lg uk-margin-small-right"></i>Approve Service</a>
-                      </li>
-                      <li (click)="verifyService(resourceInfo.id, false, 'rejected')">
-                        <a><i class="fa fa-thumbs-o-down fa-lg uk-margin-small-right"></i>Reject Service</a>
+                      @if (resourceInfo.status === 'pending') {
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button"
+                             (click)="$event.preventDefault(); verifyService(resourceInfo.id, true, 'approved')">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">thumb_up</span>Approve Service
+                          </a>
+                        </li>
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button"
+                             (click)="$event.preventDefault(); verifyService(resourceInfo.id, false, 'rejected')">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">thumb_down</span>Reject Service
+                          </a>
+                        </li>
+                      }
+                      @if (resourceInfo.status === 'approved') {
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button" (click)="$event.preventDefault(); toggleServiceActive(resourceInfo)">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">hide_source</span>{{ resourceInfo.active ? 'Deactivate' : 'Activate' }}
+                          </a>
+                        </li>
+                      }
+                      @if (resourceInfo.status === 'pending' || resourceInfo.status === 'approved') {
+                        <li class="uk-nav-divider"></li>
+                      }
+                      <li>
+                        <a class="uk-flex uk-flex-middle uk-text-danger" href="#" role="button" (click)="$event.preventDefault(); showDeletionModal(resourceInfo)">
+                          <span class="material-icons uk-margin-small-right" aria-hidden="true">delete</span>Delete
+                        </a>
                       </li>
                     </ul>
                   </div>
                 </div>
-}
               </div>
 
             </div>

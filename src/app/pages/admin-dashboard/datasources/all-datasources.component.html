@@ -145,39 +145,47 @@
               </div>
 
               <div class="uk-flex uk-flex-middle uk-flex-between uk-margin-top">
-                <div class="uk-flex uk-flex-middle">
-                  <a class="uk-link uk-margin-right uk-flex uk-flex-middle" [routerLink]="['/datasource/subprofile/edit', datasourceBundle.datasource.id]">
-                    <span class="material-icons">edit</span>Update
-                  </a>
-                  @if (datasourceBundle.status==='approved') {
-<a class="uk-link uk-margin-right uk-flex uk-flex-middle" (click)="toggleDatasourceActive(datasourceBundle)">
-                    @if (datasourceBundle.active === false) {
-<span class="material-icons">hide_source</span>Activate
-}
-                    @if (datasourceBundle.active === true) {
-<span class="material-icons">hide_source</span>Deactivate
-}
-                  </a>
-}
-                  <a class="uk-link uk-flex uk-flex-middle" (click)="showDeletionModal(datasourceBundle)">
-                    <ng-container><span class="material-icons">delete</span>Delete</ng-container>
-                  </a>
-                </div>
-                @if (datasourceBundle.status==='pending') {
-<div class="uk-flex uk-flex-middle">
-                  <button class="uk-button uk-button-link"><span class="material-icons">more_vert</span></button>
-                  <div uk-dropdown="mode: click">
+                <a class="uk-link uk-flex uk-flex-middle" [routerLink]="['/datasource/subprofile/edit', datasourceBundle.datasource.id]">
+                  <span class="material-icons">edit</span>Update
+                </a>
+                <div>
+                  <button type="button" class="uk-button uk-button-link" [attr.aria-label]="'Actions for ' + datasourceBundle.datasource.id">
+                    <span class="material-icons" aria-hidden="true">more_vert</span>
+                  </button>
+                  <div uk-dropdown="mode: click; pos: bottom-right">
                     <ul class="uk-nav uk-dropdown-nav uk-drop-close">
-                      <li (click)="verifyDatasource(datasourceBundle.id, true, 'approved')" class="uk-margin-bottom">
-                        <a><i class="fa fa-thumbs-o-up fa-lg uk-margin-small-right"></i>Approve Datasource</a>
-                      </li>
-                      <li (click)="verifyDatasource(datasourceBundle.id, false, 'rejected')">
-                        <a><i class="fa fa-thumbs-o-down fa-lg uk-margin-small-right"></i>Reject Datasource</a>
+                      @if (datasourceBundle.status === 'pending') {
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button"
+                             (click)="$event.preventDefault(); verifyDatasource(datasourceBundle.id, true, 'approved')">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">thumb_up</span>Approve Datasource
+                          </a>
+                        </li>
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button"
+                             (click)="$event.preventDefault(); verifyDatasource(datasourceBundle.id, false, 'rejected')">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">thumb_down</span>Reject Datasource
+                          </a>
+                        </li>
+                      }
+                      @if (datasourceBundle.status === 'approved') {
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button" (click)="$event.preventDefault(); toggleDatasourceActive(datasourceBundle)">
+                            <span class="material-icons uk-margin-small-right" aria-hidden="true">hide_source</span>{{ datasourceBundle.active ? 'Deactivate' : 'Activate' }}
+                          </a>
+                        </li>
+                      }
+                      @if (datasourceBundle.status === 'pending' || datasourceBundle.status === 'approved') {
+                        <li class="uk-nav-divider"></li>
+                      }
+                      <li>
+                        <a class="uk-flex uk-flex-middle uk-text-danger" href="#" role="button" (click)="$event.preventDefault(); showDeletionModal(datasourceBundle)">
+                          <span class="material-icons uk-margin-small-right" aria-hidden="true">delete</span>Delete
+                        </a>
                       </li>
                     </ul>
                   </div>
                 </div>
-}
               </div>
 
             </div>

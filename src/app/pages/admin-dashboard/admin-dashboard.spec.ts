@@ -331,10 +331,27 @@ describe('admin dashboard', () => {
       expect(text()).not.toContain('undefined');
     });
 
-    it('approves a pending provider and shows the page again', async () => {
-      const {root, settle} = await open('/admin/providers');
+    it('keeps Update on each card and puts the other actions in its menu', async () => {
+      const {root} = await open('/admin/providers');
+      const cards = [...root.querySelectorAll('.service-list-card-dashboard')];
+      // A link's words, without its icon's ligature name.
+      const label = (a: Element) => [...a.childNodes].filter(node => !(node instanceof Element && node.classList.contains('material-icons')))
+        .map(node => node.textContent).join('').trim();
+      const actions = (card: Element) => ({
+        onCard: [...card.querySelectorAll('.uk-flex-between.uk-margin-top > a')].map(label),
+        menu: [...card.querySelectorAll('[uk-dropdown] a')].map(label),
+        button: card.querySelector('button')!.getAttribute('aria-label')
+      });
 
-      [...root.querySelectorAll('li')].find(li => li.textContent!.includes('Approve Provider'))!.click();
+      expect(actions(cards[0])).toEqual({onCard: ['Update'], menu: ['Deactivate', 'Delete'], button: 'Actions for OpenAIRE'});
+      expect(actions(cards[1])).toEqual({onCard: ['Update'], menu: ['Approve Provider', 'Reject Provider', 'Delete'],
+        button: 'Actions for CERN'});
+    });
+
+    it('approves a pending provider and shows the page again', async () => {
+      const {link, settle} = await open('/admin/providers');
+
+      link('Approve Provider').click();
       await settle();
 
       expect(verify).toHaveBeenCalledWith('cern', true, 'approved');
