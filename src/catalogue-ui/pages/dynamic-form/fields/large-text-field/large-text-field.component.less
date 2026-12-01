@@ -1,5 +1,6 @@
-@import '../../../../../assets/eosc-scholarly-node-theme/less/textarea.mixins.less';
+@import (reference) '../../../../../styles/mixins';
 
+// UIkit override attempted: uk-textarea's height comes from its rows, and UIkit has no auto-grow option (see the mixin).
 .large-text-field__input {
   .textarea-auto-grow();
 }

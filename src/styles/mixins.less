@@ -59,3 +59,19 @@
   color: #0055b9;
   line-height: 1.2;
 }
+
+// A textarea that grows with its content, between a minimum and a maximum number of lines. uk-textarea's height comes
+// from its rows and UIkit has no auto-grow option; .hook-form-multi-line() would also apply to every select[multiple]
+// and select[size]. field-sizing is Baseline 2026 (newer than our 2025 target): browsers without it keep the rows
+// height. The padding term makes @min-lines lines fit inside UIkit's multi-line padding (uk-textarea has no border here).
+// block-size: auto undoes a fixed textarea height, such as the dynamic form theme's .uk-textarea { height: 100px }
+// (service-catalogue-theme.less, global in resource-catalogue-ui-openaire); it sits in @supports so browsers without
+// field-sizing keep their height.
+.textarea-auto-grow(@min-lines: 3; @max-lines: 10) {
+  @supports (field-sizing: content) {
+    field-sizing: content;
+    block-size: auto;
+    min-block-size: ~"calc(@{min-lines}lh + @{form-multi-line-padding-vertical} * 2)";
+    max-block-size: ~"calc(@{max-lines}lh + @{form-multi-line-padding-vertical} * 2)";
+  }
+}

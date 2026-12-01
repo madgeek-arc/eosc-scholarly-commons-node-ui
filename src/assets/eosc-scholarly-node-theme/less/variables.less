@@ -57,6 +57,10 @@
 @global-control-height: 40px;
 @global-control-large-height: 50px;
 
+/* Forms: UIkit's own value (round(10px * 0.6)), set here so src/styles/mixins.less can read it; importing UIkit's
+   form.less there would also need its .svg-fill() mixin. */
+@form-multi-line-padding-vertical: 6px;
+
 /* Offcanvas: the mobile menu drawer is white like the header; UIkit's default is the secondary (pink) background
    with light text, which leaves the menu links hard to read. */
 @offcanvas-bar-background: @global-background;
