@@ -3,7 +3,7 @@ import {TestBed} from '@angular/core/testing';
 import {Title} from '@angular/platform-browser';
 import {Router, provideRouter} from '@angular/router';
 import {RouterTestingHarness} from '@angular/router/testing';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {IframePageComponent} from './iframe-page.component';
 import {JOOMLA_SITE_ORIGIN} from './joomla-path';
 import {SITE_NAME} from '../../../services/page-meta.service';
@@ -241,7 +241,6 @@ describe('IframePageComponent', () => {
       });
 
       it.each([
-        ['an anchor on the same page', '#top'],
         ['an e-mail address', 'mailto:help@example.org'],
         ['a phone number', 'tel:+3012345'],
       ])('on %s is left to the browser', (_label, href) => {
@@ -277,6 +276,137 @@ describe('IframePageComponent', () => {
 
         expect(navigateByUrl).toHaveBeenCalledTimes(1);
       });
+    });
+  });
+
+  describe('the height of the frame', () => {
+    // A stand-in for the ResizeObserver of the iframe's window, which jsdom does not have.
+    let observers: {callback: () => void; observed: Element[]; disconnect: ReturnType<typeof vi.fn>}[];
+    let pageHeight: number;
+    let scrollTo: ReturnType<typeof vi.fn>;
+
+    beforeEach(async () => {
+      observers = [];
+      pageHeight = 1234.4;
+      scrollTo = vi.fn();
+      vi.stubGlobal('scrollTo', scrollTo);
+      await open('/join#intro');
+      const frameWindow = frame()!.contentWindow as unknown as {ResizeObserver: unknown; Element: typeof Element};
+      // The page is another realm, with an Element of its own; jsdom lays nothing out, so heights are made up.
+      vi.spyOn(frameWindow.Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        return {top: 0, height: this.localName === 'html' ? pageHeight : 0} as DOMRect;
+      });
+      frameWindow.ResizeObserver = class {
+        readonly entry;
+        constructor(callback: () => void) {
+          this.entry = {callback, observed: [] as Element[], disconnect: vi.fn()};
+          observers.push(this.entry);
+        }
+        observe(element: Element) { this.entry.observed.push(element); }
+        disconnect() { this.entry.disconnect(); }
+      };
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    const loaded = async (html = '<p>page</p>') => {
+      load(html);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+    };
+
+    it('follows the height of the page, so the frame never scrolls', async () => {
+      await loaded();
+
+      expect(frame()!.style.height).toBe('1235px');
+      expect(doc().documentElement.style.overflow).toBe('hidden');
+      expect(observers[0].observed).toEqual([doc().documentElement]);
+
+      pageHeight = 2000;
+      observers[0].callback();
+      harness.detectChanges();
+      expect(frame()!.style.height).toBe('2000px');
+    });
+
+    it('stops watching a page once the next one loads, and when the page is left', async () => {
+      await loaded();
+      await loaded();
+      expect(observers[0].disconnect).toHaveBeenCalled();
+      expect(observers[1].disconnect).not.toHaveBeenCalled();
+
+      harness.fixture.destroy();
+      expect(observers[1].disconnect).toHaveBeenCalled();
+    });
+
+    it("pins the page's full-height sections to the window, not to the frame, and follows the window", async () => {
+      await loaded();
+
+      expect(doc().head.querySelector('style')?.textContent).toContain('[uk-height-viewport]');
+      expect(doc().documentElement.style.getPropertyValue('--sc-visible-height')).toBe(`${window.innerHeight}px`);
+
+      vi.stubGlobal('innerHeight', 500);
+      window.dispatchEvent(new Event('resize'));
+      expect(doc().documentElement.style.getPropertyValue('--sc-visible-height')).toBe('500px');
+    });
+
+    it('works the visible height out again when the header changes height', async () => {
+      // The header of the app, and a ResizeObserver for the app's window that the test can trigger.
+      const header = document.body.appendChild(document.createElement('header'));
+      header.className = 'sc-top-menu';
+      let headerHeight = 300;
+      vi.spyOn(header, 'getBoundingClientRect').mockImplementation(() => ({height: headerHeight}) as DOMRect);
+      let onHeaderResize = () => {};
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: () => void) { onHeaderResize = callback; }
+        observe() {}
+        disconnect() {}
+      });
+      // open() left navigateByUrl stubbed out; the harness needs the real one to move to a new page.
+      const realNavigate = Router.prototype.navigateByUrl;
+      navigateByUrl.mockImplementation((...args: Parameters<Router['navigateByUrl']>) => realNavigate.apply(router, args));
+      await open('/news-page');
+      await loaded();
+      expect(doc().documentElement.style.getPropertyValue('--sc-visible-height')).toBe(`${window.innerHeight - 300}px`);
+
+      headerHeight = 83;
+      onHeaderResize();
+      expect(doc().documentElement.style.getPropertyValue('--sc-visible-height')).toBe(`${window.innerHeight - 83}px`);
+      header.remove();
+    });
+
+    it('scrolls the window to the anchor of the route once the page has loaded', async () => {
+      await loaded('<h2 id="intro">Intro</h2>');
+
+      expect(scrollTo).toHaveBeenCalledWith({top: 0});
+    });
+
+    it('scrolls the window to an anchor of the same page when its link is clicked', async () => {
+      await loaded('<a id="l" href="#more">more</a><h2 id="more">More</h2>');
+
+      expect(click('#l')).toBe(true);
+      // Once: the route's anchor (#intro) is not on this page.
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('leaves an anchor link with no element on the page (a tab) to the browser', async () => {
+      await loaded('<a id="l" href="#researcher">tab</a>');
+      scrollTo.mockClear();
+
+      expect(click('#l')).toBe(false);
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('leaves an anchor link that the page itself handled (a UIkit toggle) alone', async () => {
+      await loaded('<a id="l" href="#more">toggle</a><div id="more"></div>');
+      scrollTo.mockClear();
+      doc().addEventListener('click', (event) => event.preventDefault(), {capture: true, once: true});
+
+      click('#l');
+      expect(scrollTo).not.toHaveBeenCalled();
     });
   });
 

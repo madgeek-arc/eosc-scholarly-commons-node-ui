@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, ElementRef, NgZone, computed, effect, inject, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, NgZone, afterNextRender, computed, effect, inject, signal, viewChild} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {DomSanitizer} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -9,6 +9,17 @@ import {JOOMLA_SITE_ORIGIN, joomlaFrameSrc, joomlaSiteUrl, toJoomlaFragment, toJ
 
 /** Downloads rather than pages: always opened in a new tab. */
 const FILE_LINK = /\.(pdf|zip|docx?|xlsx?|pptx?|csv|png|jpe?g|gif|svg|webp)$/i;
+
+/**
+ * Pins the framed page's full-height sections (UIkit's uk-height-viewport) to the visible part of the window.
+ * The iframe grows to the height of its page, so inside it `100vh` is that height: a section sized from it would
+ * grow with the iframe, and the iframe with the section, without end.
+ */
+const FRAME_STYLE = `
+  /* UIkit override attempted: uk-height-viewport in the framed page measures the iframe, which is as tall as its
+     page, so its min-height takes the window's visible height from a custom property the app keeps up to date. */
+  [uk-height-viewport] { min-height: var(--sc-visible-height) !important; }
+`;
 
 /** What a link of the framed page leads to. */
 type LinkTarget =
@@ -40,12 +51,14 @@ type LinkTarget =
   selector: 'app-sc-iframe-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(window:resize)': 'onWindowResize()'},
   template: `
     @if (initialSrc) {
       <iframe
         #frame
         class="uk-display-block uk-width-1-1"
         uk-height-viewport="offset-top: true"
+        [style.height.px]="frameHeight()"
         [title]="frameTitle()"
         [src]="initialSrc"
         (load)="onFrameLoad()"
@@ -59,6 +72,7 @@ export class IframePageComponent {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly zone = inject(NgZone);
   private readonly pageMeta = inject(PageMetaService);
+  private readonly injector = inject(Injector);
   private readonly origin = window.location.origin;
   private readonly appSegments = appRouteSegments(this.router.config);
 
@@ -89,7 +103,15 @@ export class IframePageComponent {
     ? this.sanitizer.bypassSecurityTrustResourceUrl(this.target() as string)
     : null;
 
+  /**
+   * Height of the framed page, so the iframe never scrolls and the window is the only scroll bar; null until the
+   * first page has loaded (uk-height-viewport's min-height keeps the iframe a screen tall meanwhile).
+   */
+  protected readonly frameHeight = signal<number | null>(null);
+
   private loaded = this.target();
+  private firstLoad = true;
+  private resizeObserver: ResizeObserver | null = null;
 
   constructor() {
     effect(() => {
@@ -98,9 +120,39 @@ export class IframePageComponent {
       if (!target || !frameWindow || target === this.loaded) {
         return;
       }
+      const sameDocument = withoutHash(target) === withoutHash(this.loaded);
       this.loaded = target;
+      if (sameDocument) {
+        // Only the anchor changed: the page does not reload, and the iframe does not scroll, so move the window.
+        const frameDocument = this.frame()?.nativeElement.contentDocument;
+        const anchor = toJoomlaFragment(this.requestedFragment());
+        if (frameDocument && anchor) {
+          this.scrollToAnchor(frameDocument, anchor);
+        }
+        return;
+      }
       frameWindow.location.replace(target);
     });
+    // The header settles after the first page may have loaded (fonts, the menu wrapping), and it changes height
+    // at the drawer breakpoint, so the visible height is worked out again whenever it does.
+    const header = document.querySelector('.sc-top-menu');
+    const headerObserver = header && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => this.onWindowResize())
+      : null;
+    if (header) {
+      headerObserver?.observe(header);
+    }
+    inject(DestroyRef).onDestroy(() => {
+      this.resizeObserver?.disconnect();
+      headerObserver?.disconnect();
+    });
+  }
+
+  protected onWindowResize(): void {
+    const frameDocument = this.frame()?.nativeElement.contentDocument;
+    if (frameDocument) {
+      this.setVisibleHeight(frameDocument);
+    }
   }
 
   /** Every page loaded in the iframe is a new document, so this runs once per page. */
@@ -111,8 +163,72 @@ export class IframePageComponent {
     }
     this.syncTitle(frameDocument);
     this.rewriteAppLinks(frameDocument);
+    this.fitToPage(frameDocument);
     // Capture phase: runs before the page's own handlers and before the browser follows the link.
     frameDocument.addEventListener('click', this.onLinkClick, true);
+    // Bubble phase, after the page's own handlers (UIkit toggles, switchers and accordions use anchors too).
+    frameDocument.addEventListener('click', this.onAnchorClick);
+
+    // Once the iframe has its new height, the window can reach the anchor; a page swapped in later
+    // (a News article opened in place) starts at its top, as a new page would.
+    const anchor = toJoomlaFragment(this.requestedFragment());
+    const firstLoad = this.firstLoad;
+    this.firstLoad = false;
+    afterNextRender(() => {
+      if (anchor) {
+        this.scrollToAnchor(frameDocument, anchor);
+      } else if (!firstLoad) {
+        window.scrollTo({top: 0});
+      }
+    }, {injector: this.injector});
+  }
+
+  /**
+   * Makes the iframe as tall as its page, now and whenever the page changes height (late images and fonts,
+   * accordions), so the page scrolls with the window instead of inside the iframe.
+   */
+  private fitToPage(frameDocument: Document): void {
+    const root = frameDocument.documentElement;
+    const frameWindow = frameDocument.defaultView;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    const style = frameDocument.createElement('style');
+    style.textContent = FRAME_STYLE;
+    frameDocument.head.append(style);
+    this.setVisibleHeight(frameDocument);
+    // No scroll bar inside the iframe while its height catches up with the page.
+    root.style.overflow = 'hidden';
+
+    const measure = () => this.frameHeight.set(Math.ceil(root.getBoundingClientRect().height));
+    measure();
+    // The observer of the iframe's own window: the page is another realm.
+    const Observer = (frameWindow as (Window & typeof globalThis) | null)?.ResizeObserver;
+    if (Observer) {
+      this.resizeObserver = new Observer(measure);
+      this.resizeObserver.observe(root);
+    }
+  }
+
+  /** The window's height below the sticky header: what a full-height section of the framed page should fill. */
+  private setVisibleHeight(frameDocument: Document): void {
+    const visible = Math.max(window.innerHeight - headerHeight(), 0);
+    frameDocument.documentElement.style.setProperty('--sc-visible-height', `${visible}px`);
+  }
+
+  /**
+   * Scrolls the window, not the iframe, so the anchor's element sits just below the sticky header; false when the
+   * page has no element for the anchor.
+   */
+  private scrollToAnchor(frameDocument: Document, anchor: string): boolean {
+    const frame = this.frame()?.nativeElement;
+    const element = frameDocument.getElementById(anchor) ?? frameDocument.getElementsByName(anchor)[0];
+    if (!frame || !element) {
+      return false;
+    }
+    const top = frame.getBoundingClientRect().top + element.getBoundingClientRect().top + window.scrollY - headerHeight();
+    window.scrollTo({top: Math.max(top, 0)});
+    return true;
   }
 
   /**
@@ -183,6 +299,25 @@ export class IframePageComponent {
     }
   };
 
+  /**
+   * An anchor of the same page that nothing else has handled: the iframe does not scroll, so the window moves.
+   * uk-scroll links (smooth scrolling) count too, since UIkit can only scroll inside the iframe.
+   */
+  private readonly onAnchorClick = (event: MouseEvent): void => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const link = (event.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    const anchor = link ? toJoomlaFragment(link.getAttribute('href')) : null;
+    if (!link || !anchor || (event.defaultPrevented && !link.hasAttribute('uk-scroll'))) {
+      return;
+    }
+    // An anchor with no element (a tab's name, say) is left to the page and the browser.
+    if (this.scrollToAnchor(link.ownerDocument, anchor)) {
+      event.preventDefault();
+    }
+  };
+
   /** Where a link leads, or `null` for links the browser should handle on its own (anchors, mailto, ...). */
   private resolveLink(link: HTMLAnchorElement): LinkTarget | null {
     const href = link.getAttribute('href');
@@ -242,4 +377,17 @@ export class IframePageComponent {
     link.target = '_blank';
     link.rel = 'noopener';
   }
+}
+
+/** The URL without its anchor, to tell an anchor change from a new page. */
+function withoutHash(url: string | null): string | null {
+  return url === null ? null : url.split('#')[0];
+}
+
+/**
+ * Height of the app's sticky header (ScTopMenuComponent), which covers the top of the window. Read from the page
+ * rather than fixed, so it follows the header wherever its size changes.
+ */
+function headerHeight(): number {
+  return document.querySelector('.sc-top-menu')?.getBoundingClientRect().height ?? 0;
 }
