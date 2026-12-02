@@ -1,10 +1,13 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
+import {Observable, of, throwError} from 'rxjs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {Provider} from '../../../entities/eic-model';
 import {UserInfo} from '../../../entities/userInfo';
 import {authGuard} from '../../../services/auth.guard';
 import {UserSessionService} from '../../../services/user-session.service';
+import {UserService} from '../../../services/user.service';
 import {ScTopMenuComponent} from './top-menu.component';
 
 @Component({template: '', changeDetection: ChangeDetectionStrategy.OnPush})
@@ -42,6 +45,7 @@ describe('ScTopMenuComponent', () => {
     logoutUrl: (returnUrl: string) => `/api/logout?redirectUrl=${encodeURIComponent(returnUrl)}`,
     login: vi.fn(),
   };
+  const getMyProviders = vi.fn<() => Observable<Provider[]>>(() => of([]));
 
   const inlineLinks = () => [...root.querySelectorAll<HTMLAnchorElement>('nav.sc-top-menu__nav a')];
   const drawerLinks = () => [...root.querySelectorAll<HTMLAnchorElement>('#sc-menu-offcanvas nav[aria-label="Main"] a')];
@@ -62,6 +66,7 @@ describe('ScTopMenuComponent', () => {
     isLoading.set(false);
     initials.set('AL');
     session.login.mockReset();
+    getMyProviders.mockReset().mockReturnValue(of([]));
     // The drawer is controlled by UIkit, which the app loads as a global script.
     vi.stubGlobal('UIkit', {offcanvas});
     TestBed.configureTestingModule({
@@ -71,6 +76,7 @@ describe('ScTopMenuComponent', () => {
           {path: '**', component: BlankComponent},
         ]),
         {provide: UserSessionService, useValue: session},
+        {provide: UserService, useValue: {getMyProviders}},
       ],
     });
     fixture = TestBed.createComponent(ScTopMenuComponent);
@@ -175,8 +181,56 @@ describe('ScTopMenuComponent', () => {
       for (const roles of [['ADMIN'], ['ONBOARDING_TEAM']]) {
         user.set({...ADA, roles} as UserInfo);
         render();
-        expect(adminLinks().map((a) => a.textContent?.trim())).toEqual(['Administration', 'Administration']);
+        expect(adminLinks().map((a) => a.textContent?.trim())).toEqual(['Admin pages', 'Admin pages']);
       }
+    });
+
+    it('links each provider of the user to its dashboard, in the menu and in the drawer', () => {
+      getMyProviders.mockReturnValue(of([{id: 'p1', name: 'Provider One'}, {id: 'p2', name: 'Provider Two'}] as Provider[]));
+      user.set(ADA);
+      render();
+
+      const providerLinks = (container: HTMLElement) => describeLinks([...container.querySelectorAll<HTMLAnchorElement>('a[href^="/provider/"]')]);
+      const expected = [['Provider One', '/provider/p1/dashboard/home'], ['Provider Two', '/provider/p2/dashboard/home']];
+      expect(providerLinks(inlineAccount())).toEqual(expected);
+      expect(providerLinks(drawerAccount())).toEqual(expected);
+      // Providers | Admin pages | Logout, each group set apart by one divider.
+      expect(inlineAccount().querySelectorAll('.uk-dropdown-nav .uk-nav-divider').length).toBe(2);
+    });
+
+    it('puts a divider right above Logout, in the menu and in the drawer, when there are entries above it', () => {
+      user.set(ADA);
+      render();
+
+      for (const link of logoutLinks()) {
+        expect(link.closest('li')?.previousElementSibling?.classList).toContain('uk-nav-divider');
+      }
+    });
+
+    it('puts no divider above Logout when it is the only entry', () => {
+      user.set({...ADA, roles: ['USER']});
+      render();
+
+      expect(inlineAccount().querySelector('.uk-dropdown-nav .uk-nav-divider')).toBeNull();
+    });
+
+    it('shows no provider links, and no divider for them, when the user has none or the call fails', () => {
+      for (const answer of [of([] as Provider[]), throwError(() => new Error('403'))]) {
+        getMyProviders.mockReturnValue(answer);
+        user.set(null);
+        render();
+        user.set({...ADA});
+        render();
+
+        expect(root.querySelector('a[href^="/provider/"]')).toBeNull();
+        // Only the divider above Logout, since this admin has no providers.
+        expect(inlineAccount().querySelectorAll('.uk-dropdown-nav .uk-nav-divider').length).toBe(1);
+      }
+    });
+
+    it('does not ask for providers while nobody is signed in', () => {
+      render();
+      expect(getMyProviders).not.toHaveBeenCalled();
     });
 
     it('shows no administration link to a user without an admin role', () => {
