@@ -21,10 +21,11 @@
 
 // UIkit override attempted: uk-visible@l and uk-hidden@l switch at 1200px, and UIkit only has breakpoints at 640, 960,
 // 1200 and 1600px (@breakpoint-* variables, which would move every uk-*@l class on the site). The eight links at the
-// Joomla navbar's spacing and the Login button take 900px, and the logo shrinks from 447px to about 400px beside them
-// (the right side is uk-flex-none, as UIkit lets it wrap), so the header switches between the inline menu and the
-// drawer button at 1400px. `!important` as in UIkit, to beat the navbar's display.
-@sc-top-menu-breakpoint: 1400px;
+// theme's tightened navbar spacing (nav.less) and the Login button take 762px, and the logo shrinks from 447px to
+// about 400px beside them (the right side is uk-flex-none, as UIkit lets it wrap), so the header switches between the
+// inline menu and the drawer button at 1260px, which keeps the inline menu on 1280px laptops. `!important` as in
+// UIkit, to beat the navbar's display.
+@sc-top-menu-breakpoint: 1260px;
 
 .sc-top-menu__desktop {
   @media (max-width: (@sc-top-menu-breakpoint - 1px)) {

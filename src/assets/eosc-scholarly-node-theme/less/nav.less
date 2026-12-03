@@ -52,9 +52,11 @@
 @navbar-dropdown-nav-item-hover-color: #fff;
 @navbar-dropdown-nav-item-active-color: @text-emphasis;
 
-// YOOtheme-only
-@navbar-nav-item-padding-horizontal-m: 20px;
-@navbar-gap-m: 20px;
+// YOOtheme-only. The Joomla theme widens the links from @m (20px padding, 20px gap); its menu has fewer links. Ours
+// has eight and the account, so they keep 12px and 10px, which lets the inline menu fit 1280px laptops (see
+// top-menu.component.less). Below @m the header shows the drawer, so the 15px values above are not used by it.
+@navbar-nav-item-padding-horizontal-m: 12px;
+@navbar-gap-m: 10px;
 @navbar-nav-item-line-height: 3px;
 @navbar-dropdown-border-radius: 10px;
 @navbar-dropdown-box-shadow: @shadow-large;
