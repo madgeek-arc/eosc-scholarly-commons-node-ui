@@ -1,211 +1,36 @@
 @import '../../../shared/scholarly-commons/theme/scholarly-commons-theme.less';
 
-:host {
-  display: block;
-  font-family: @font-body;
-  color: @global-emphasis-color;
-  background: @global-muted-background;
-}
+// The page is laid out with UIkit classes in the Joomla theme (sections, uk-heading-medium, uk-search, uk-card,
+// uk-label, uk-button-text); what follows is only what UIkit has no class for.
 
-h1, h2, h3 {
-  font-family: @font-heading;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  margin: 0;
-}
-
-// UIkit override attempted: every clickable chip/card/link below is rendered as a <button> for
-// accessibility, but UIkit's uk-button-link reset still leaves default button padding/border/background —
-// this strips native chrome so the brand-specific rules further down are the only visual styling.
-button.sc-search__suggestion,
-button.sc-search__clear,
-button.sc-refine__clear,
+// UIkit override attempted: the task cards and the facet pills are <button>s, for the keyboard and screen readers,
+// and UIkit's card and the pills below style the box but not a button's native chrome: its centred text, its font
+// and its width.
+button.sc-task-card,
 button.sc-refine__item {
   appearance: none;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-// UIkit override attempted: same native-<button> reset as above, split out for the text-only buttons. The facet
-// pill (.sc-refine__item) is left out on purpose: it sets its own background and border further down, and this
-// selector's `button.` qualifier outranks its single-class rules, so including it wiped the fill and outline.
-button.sc-search__suggestion,
-button.sc-search__clear,
-button.sc-refine__clear {
-  border: none;
-  background: none;
-}
-
-// Task cards keep their uk-card-default background/border (set via the EOSC theme's card.less),
-// so only the generic native-<button> chrome is reset here — not background/border like above.
-button.sc-task-card {
-  appearance: none;
   margin: 0;
   font-family: inherit;
   cursor: pointer;
   text-align: left;
 }
 
-.sc-accent-teal { color: @global-primary-background; }
-.sc-accent-pink { color: @brand-teal; }
-
-// The category and target-user tags are uk-label; the shared mixin carries the "UIkit override attempted" note.
-.sc-result-card__tags .uk-label {
-  .sc-label-wrap();
-}
-
-// --- hero -------------------------------------------------------------
-// UIkit override attempted: uk-section-primary/uk-cover don't offer a two-column hero with a
-// pill search box; the layout and colors are bespoke to this design.
-.sc-search__hero {
-  background: @global-background;
-}
-
-.sc-search__hero-inner {
-  padding: 52px 32px 40px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-// Width and wrapping come from the uk-grid / uk-width-* classes on the hero.
-.sc-search__intro {
-  min-width: 0;
-}
-
-// UIkit override attempted: UIkit's h1 and its heading classes (`uk-h1`, `uk-heading-*`) come in UIkit's own fixed
-// sizes, none of which is this page's title size, and setting @base-h1-font-size in the theme would resize every h1
-// in the app. The title sets its own size (and a smaller one on phones).
-.sc-search__title {
-  font-size: 48px;
-  line-height: 1.04;
-  text-wrap: balance;
-  margin-bottom: 14px;
-
-  @media (max-width: 640px) {
-    font-size: 32px;
-  }
-}
-
-.sc-search__subtitle {
-  margin: 0;
-  font-size: 16.5px;
-  line-height: 1.55;
-  color: @global-color;
-  max-width: 54ch;
-}
-
-// UIkit override attempted: uk-width-large is 450px, the design's search box is 420px; max-width keeps it inside a
-// phone screen.
-.sc-search__box {
-  width: 420px;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.sc-search__input-row {
-  display: flex;
-  gap: 8px;
-  background: @global-muted-background;
-  border: 1px solid @global-border;
-  border-radius: @sc-radius-pill;
-  padding: 6px 6px 6px 8px;
-
-  // The input inside has no outline of its own (see below), so the ring goes around the whole pill. The shared
-  // mixin carries the "UIkit override attempted" note.
-  &:focus-within {
-    .sc-focus-ring();
-  }
-}
-
-.sc-search__input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 14px;
-  font-size: 16px;
-  font-family: inherit;
-  color: @global-emphasis-color;
-  border: none;
-  // Focus is shown on .sc-search__input-row (:focus-within) instead.
-  outline: none;
-  background: transparent;
-
-  &::placeholder {
-    color: @global-muted-color;
-  }
-}
-
-.sc-search__suggestions {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: @global-color;
-  padding-left: 8px;
-  align-items: center;
-}
-
-.sc-search__suggestions-label {
-  color: @global-muted-color;
-}
-
-.sc-search__suggestion {
-  color: @global-primary-background;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-// --- task shortcuts -----------------------------------------------------
-.sc-search__tasks {
-  padding: 30px 32px 0;
-}
-
-.sc-search__tasks-label {
-  font-weight: 700;
-  font-size: 11.5px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: @global-muted-color;
-  margin-bottom: 14px;
-}
-
-// Card container styling (background/border/radius/shadow) comes from uk-card uk-card-default
-// (themed in the EOSC theme's card.less) — only the task-specific bar/title/note stay custom here.
-// UIkit override attempted: uk-card's accent options are borders, not a short top-aligned
-// color bar; this needs the bespoke bar + brand color swap between task cards.
 .sc-task-card {
   display: block;
   width: 100%;
+}
 
-  &__bar {
-    display: block;
-    width: 30px;
-    height: 4px;
-    border-radius: @sc-radius-pill;
-    background: @global-primary-background;
-    margin-bottom: 12px;
-  }
+// UIkit override attempted: uk-search-input loses the browser's outline to UIkit (`outline: none`) and only changes
+// its background on focus; the shared mixin gives it the ring the other controls have.
+.sc-search__input:focus-visible {
+  .sc-focus-ring();
+}
 
-  &--pink &__bar {
-    background: @brand-teal;
-  }
-
-  // UIkit override attempted: same as .sc-search__title; UIkit's heading sizes don't match this design's scale.
-  &__title {
-    font-size: 16.5px;
-    margin-bottom: 5px;
-  }
-
-  &__note {
-    font-size: 13px;
-    line-height: 1.45;
-    color: @global-color;
-  }
+// The category and target-user labels, and the facet pills; the shared mixin carries the "UIkit override attempted"
+// note.
+.sc-result-card__tags,
+.sc-refine__items {
+  .sc-label-list();
 }
 
 // UIkit override attempted: uk-subnav-pill already provides the item states and the primary-colour active fill,
@@ -214,245 +39,98 @@ button.sc-task-card {
   .sc-segmented-toggle();
 }
 
-// --- results + refine -----------------------------------------------------
-// Only the vertical padding is set here: the sides come from uk-container (15px, 32px from 640px, 40px from 960px).
-.sc-search__body {
-  padding-top: 30px;
-  padding-bottom: 56px;
-}
-
-.sc-search__layout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  align-items: flex-start;
-}
-
-.sc-search__results-col {
-  flex: 1 1 560px;
-  min-width: 0;
-}
-
-.sc-search__results-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-// UIkit override attempted: same as .sc-search__title; UIkit's h2 size doesn't match this design's scale.
-.sc-search__results-heading {
-  font-size: 21px;
-}
-
-.sc-search__results-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.sc-search__count {
-  font-size: 13px;
-  color: @global-muted-color;
-}
-
-.sc-search__clear {
-  font-size: 13px;
-  color: @global-primary-background;
-}
-
 // UIkit override attempted: uk-child-width-* needs fixed column counts per breakpoint, while this grid fills the row
 // with as many 330px cards as fit; the column minimum is capped at 100% so a card never exceeds a narrow screen.
 .sc-search__results-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(~"min(330px, 100%)", 1fr));
-  gap: 18px;
+  gap: @global-small-gutter;
 }
 
-// The card surface is uk-card uk-card-default.
-// UIkit override attempted: uk-card doesn't provide this rounded-pill order/status badge or the
-// initials-avatar fallback used when a service has no provided logo image.
+// UIkit override attempted: uk-card-body stacks its children with the theme's margins, but the cards in a row have
+// to keep their tags and footer at the bottom whatever the length of the description, which needs a flex column with
+// the tags pushed down (uk-flex-column has no gap, and uk-margin-auto-top would not space the other children).
 .sc-result-card {
-  padding: 22px 24px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: @global-small-margin;
 
   &__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: @global-small-margin;
     min-height: 44px;
   }
 
+  // An API-supplied logo of unknown size, fitted into the head without stretching it.
   &__logo {
-    max-height: 40px;
+    display: block;
     max-width: 170px;
+    max-height: 40px;
     width: auto;
     height: auto;
     object-fit: contain;
-    display: block;
   }
 
+  // UIkit override attempted: uk-border-rounded gives the shape, but UIkit has no fixed-size box or brand-colour
+  // background class; the initials stand in for a service without a logo, in the indigo or the teal.
   &__initials {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 40px;
+    height: 40px;
+    font-family: @font-ui;
     font-weight: 700;
     font-size: 14px;
     color: @global-inverse-color;
     background: @global-primary-background;
 
-    &--pink {
+    &--teal {
       background: @brand-teal;
     }
   }
 
-  &__order {
-    flex: none;
-    font-size: 12px;
-    font-weight: 700;
-    color: @accent-rose;
-    background: @global-muted-background;
-    border-radius: @sc-radius-pill;
-    padding: 5px 12px;
-
-    &--open {
-      color: @global-primary-background;
-    }
-  }
-
-  &__name a {
-    font-size: 19px;
-    color: @global-emphasis-color;
-    text-decoration: none;
-  }
-
-  &__tagline {
-    font-size: 13.5px;
-    line-height: 1.35;
-    color: @global-primary-background;
-    margin-top: 3px;
-  }
-
-  &__desc {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: @global-color;
-    text-wrap: pretty;
-  }
-
   &__tags {
     margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
   }
 
   &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 14px;
+    gap: @global-small-margin;
+    padding-top: @global-small-margin;
     border-top: 1px solid @global-border;
-    flex-wrap: wrap;
-  }
-
-  &__provider {
-    font-size: 12px;
-    color: @global-muted-color;
-  }
-
-  &__actions {
-    display: flex;
-    gap: 8px;
   }
 }
 
-// The card surface is uk-card uk-card-default uk-card-body, centred with uk-text-center.
-.sc-empty-state {
-
-  // UIkit override attempted: same as .sc-search__title; UIkit's heading sizes don't match this design's scale.
-  &__title {
-    font-size: 18px;
-    margin-bottom: 6px;
-  }
-
-  &__note {
-    margin: 0 0 16px;
-    font-size: 14px;
-    color: @global-color;
-  }
+// The phone accordion's title; the shared mixin carries the "UIkit override attempted" note.
+.sc-refine__accordion-title:focus-visible {
+  .sc-focus-ring();
 }
 
-.sc-refine {
-  flex: 1 1 288px;
-  max-width: 100%;
-  padding: 22px 22px 26px;
+// UIkit override attempted: uk-subnav-pill has the indigo fill for the active item, but its inactive items have no
+// outline, so a facet that can be switched on does not read as a button; uk-label is static. The pill keeps the
+// theme's input border, small text and UI font, and the indigo fill of the subnav pill when it is on.
+.sc-refine__item {
+  padding: 5px 12px;
+  font-size: @global-xsmall-font-size + 2px;
+  font-family: @font-ui;
+  line-height: 1.4;
+  color: @global-color;
+  background: @global-background;
+  border: 1px solid @border-input;
+  border-radius: @sc-radius-pill;
 
-  &__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 16px;
+  &:hover {
+    color: @brand-indigo;
+    background: @brand-teal-light;
   }
 
-  // The phone accordion's title; the shared mixin carries the "UIkit override attempted" note.
-  &__accordion-title:focus-visible {
+  &:focus-visible {
     .sc-focus-ring();
   }
 
-  // UIkit override attempted: same as .sc-search__title; UIkit's heading sizes don't match this design's scale.
-  &__title {
-    font-size: 15.5px;
-  }
-
-  &__clear {
-    font-size: 13px;
-    color: @global-primary-background;
-  }
-
-  &__group {
-    margin-bottom: 20px;
-  }
-
-  &__group-label {
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: @global-muted-color;
-    margin-bottom: 9px;
-  }
-
-  &__items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  // UIkit override attempted: uk-badge's toggle state can't reach this pill-outline
-  // active/inactive treatment with a border-color change.
-  &__item {
-    font-size: 12.5px;
-    padding: 6px 13px;
-    border-radius: @sc-radius-pill;
-    border: 1px solid @border-input;
-    background: @global-background;
-    color: @global-color;
-
-    &--active {
-      background: @global-primary-background;
-      color: @global-inverse-color;
-      border-color: @global-primary-background;
-    }
+  &--active,
+  &--active:hover {
+    color: @global-inverse-color;
+    background: @global-primary-background;
+    border-color: @global-primary-background;
   }
 }

@@ -39,25 +39,4 @@
   // YOOtheme's @base-blockquote-footer-em-dash: false. UIkit's base.less writes the dash in a rule after the footer
   // hook, so it is removed here, where the misc hook is output after it.
   blockquote footer::before { content: none; }
-
-  // YOOtheme's font-role utilities; the footer column titles use .uk-font-primary. UIkit has no font-family classes.
-  .uk-font-default {
-    font-family: @font-ui;
-    font-weight: 400;
-  }
-
-  .uk-font-primary {
-    font-family: @global-primary-font-family;
-    font-weight: @global-primary-font-weight;
-  }
-
-  .uk-font-secondary {
-    font-family: @global-secondary-font-family;
-    font-weight: inherit;
-  }
-
-  .uk-font-tertiary {
-    font-family: @global-tertiary-font-family;
-    font-weight: @global-tertiary-font-weight;
-  }
 }

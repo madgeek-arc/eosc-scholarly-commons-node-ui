@@ -80,7 +80,10 @@ describe('ScServiceDetailComponent', () => {
     expect(text('.sc-hero__pills')).toContain('TRL 7');
     expect(text('.sc-provider__name')).toBe('Acme Research');
     expect(text('.sc-hero__pills')).toContain('Publish');
-    expect(text('.sc-detail__breadcrumb')).toBe('Services/Data Safe Vault');
+    // uk-breadcrumb draws the divider between the items in CSS.
+    const crumbs = [...root().querySelectorAll('.sc-detail__breadcrumb > li')].map((item) => item.textContent?.trim());
+    expect(crumbs).toEqual(['Services', 'Data Safe Vault']);
+    expect(root().querySelector('.sc-detail__breadcrumb [aria-current="page"]')?.textContent).toBe('Data Safe Vault');
   });
 
   it('lists the facts that have a value in "At a glance", and leaves out the empty ones', async () => {

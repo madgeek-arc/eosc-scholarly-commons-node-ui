@@ -8,15 +8,14 @@
 export interface TaskShortcut {
   title: string;
   note: string;
-  accent: 'teal' | 'pink';
   categoryFilters: string[];
 }
 
 export const TASK_SHORTCUTS: TaskShortcut[] = [
-  {title: 'Plan my data', note: 'DMP templates, funder requirements, machine-actionable output', accent: 'teal', categoryFilters: ['portfolios-manage_data']},
-  {title: 'Publish & preserve', note: 'Repositories with DOIs, versioning and long-term custody', accent: 'pink', categoryFilters: ['portfolios-publish', 'portfolios-outreach']},
-  {title: 'Work with metadata', note: 'Graph dumps, citation data, APIs and SPARQL endpoints', accent: 'teal', categoryFilters: ['portfolios-interoperability', 'portfolios-discover']},
-  {title: 'Monitor open science', note: 'Dashboards and indicators for projects, institutions, countries', accent: 'pink', categoryFilters: ['portfolios-assess']},
+  {title: 'Plan my data', note: 'DMP templates, funder requirements, machine-actionable output', categoryFilters: ['portfolios-manage_data']},
+  {title: 'Publish & preserve', note: 'Repositories with DOIs, versioning and long-term custody', categoryFilters: ['portfolios-publish', 'portfolios-outreach']},
+  {title: 'Work with metadata', note: 'Graph dumps, citation data, APIs and SPARQL endpoints', categoryFilters: ['portfolios-interoperability', 'portfolios-discover']},
+  {title: 'Monitor open science', note: 'Dashboards and indicators for projects, institutions, countries', categoryFilters: ['portfolios-assess']},
 ];
 
 export const POPULAR_SEARCHES: string[] = ['data management plan', 'deposit a dataset', 'citations API'];

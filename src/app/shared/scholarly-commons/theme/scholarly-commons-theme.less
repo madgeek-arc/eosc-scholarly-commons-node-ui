@@ -21,7 +21,8 @@
 // UIkit override attempted: uk-subnav-pill supplies the hover/focus/active states (the active item is filled with the
 // theme's primary colour), but has no bordered pill-shaped track around the items, and its default negative margin and
 // per-item gutter have to be reset. Apply to the <ul class="uk-subnav uk-subnav-pill">. Deliberately sets no colour
-// on the items, so UIkit's inverse text on the active one is kept.
+// on the items, so UIkit's inverse text on the active one is kept. Below @s the items are smaller, so three short
+// options still fit on one row of a phone.
 .sc-segmented-toggle() {
   display: inline-flex;
   flex-wrap: wrap;
@@ -38,6 +39,11 @@
   > li > a {
     padding: 7px 16px;
 
+    @media (max-width: (@breakpoint-small - 1px)) {
+      padding: 6px 10px;
+      font-size: @global-xsmall-font-size;
+    }
+
     &:focus-visible {
       .sc-focus-ring();
     }
@@ -48,4 +54,17 @@
 // such as a list of target users runs out of its card on a phone. Apply to the labels whose text can be long.
 .sc-label-wrap() {
   white-space: normal;
+}
+
+// UIkit override attempted: uk-flex uk-flex-wrap lays a row of labels out, but UIkit has no gap utility, and spacing
+// each label with uk-margin-xsmall-right/-bottom leaves a margin after the last one of every line. Apply to the element
+// that holds the uk-labels; they also wrap their own text (.sc-label-wrap).
+.sc-label-list() {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .uk-label {
+    .sc-label-wrap();
+  }
 }

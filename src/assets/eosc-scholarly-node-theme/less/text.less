@@ -46,3 +46,28 @@
 }
 
 .hook-text-background() { background-image: @text-background-gradient; }
+
+.hook-text-misc() {
+  // YOOtheme's font-role utilities; the footer column titles use .uk-font-primary. UIkit has no font-family classes.
+  // They come after the heading component, as in YOOtheme's CSS, so `uk-heading-small uk-font-secondary` takes the
+  // weight of its parent (400), as the Joomla pages' titles do.
+  .uk-font-default {
+    font-family: @font-ui;
+    font-weight: 400;
+  }
+
+  .uk-font-primary {
+    font-family: @global-primary-font-family;
+    font-weight: @global-primary-font-weight;
+  }
+
+  .uk-font-secondary {
+    font-family: @global-secondary-font-family;
+    font-weight: inherit;
+  }
+
+  .uk-font-tertiary {
+    font-family: @global-tertiary-font-family;
+    font-weight: @global-tertiary-font-weight;
+  }
+}
