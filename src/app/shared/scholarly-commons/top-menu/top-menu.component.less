@@ -1,12 +1,12 @@
 @import '../theme/scholarly-commons-theme.less';
 
 .sc-top-menu {
-  background: #fff;
-  border-bottom: 1px solid @sc-border;
+  background: @global-background;
+  border-bottom: 1px solid @global-border;
   position: sticky;
   top: 0;
   z-index: 20;
-  font-family: @sc-font-body;
+  font-family: @font-body;
 }
 
 // Only the vertical padding is set here: the sides come from uk-container (15px, 32px from 640px, 40px from 960px).
@@ -53,11 +53,11 @@
 .sc-top-menu__nav {
   gap: 22px;
   font-size: 16px;
-  color: @sc-muted;
+  color: @global-color;
 }
 
 .sc-top-menu__link {
-  color: @sc-muted;
+  color: @global-color;
   text-decoration: none;
   //&--static {
   //  cursor: default;
@@ -66,9 +66,9 @@
   // UIkit override attempted: the active tab needs a 2px inset underline in the exact
   // brand teal; UIkit's routerLinkActive-friendly classes don't expose an inset box-shadow underline.
   &--active {
-    color: @sc-teal;
+    color: @global-primary-background;
     font-weight: 700;
-    box-shadow: inset 0 -2px 0 @sc-teal;
+    box-shadow: inset 0 -2px 0 @global-primary-background;
     padding-bottom: 3px;
   }
 }
@@ -85,11 +85,6 @@
   .sc-focus-ring();
 }
 
-// The shared mixin carries the "UIkit override attempted" note: uk-button has no brand-teal pill variant.
-.sc-top-menu__login {
-  .sc-pill-button();
-}
-
 // UIkit override attempted: uk-text-truncate cuts a long name with an ellipsis, but UIkit has no max-width utility
 // (uk-width-* sets a fixed width), and the name must only shrink when it is long, not reserve space when it is short.
 // UIkit override attempted: uk-icon-button is the only fixed-size circle in UIkit, but it is an icon slot (muted
@@ -102,8 +97,8 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background: @sc-teal;
-  color: #fff;
+  background: @global-primary-background;
+  color: @global-inverse-color;
   font-size: 14px;
   line-height: 1;
   vertical-align: middle;

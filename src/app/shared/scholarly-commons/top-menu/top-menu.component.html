@@ -80,7 +80,7 @@
           </ul>
         </div>
       } @else if (!session.isLoading()) {
-        <button type="button" class="uk-button uk-button-small sc-top-menu__login" (click)="session.login()">Login</button>
+        <button type="button" class="uk-button uk-button-primary uk-button-small sc-top-menu__login" (click)="session.login()">Login</button>
       }
     </div>
 
@@ -120,7 +120,7 @@
             }
             <li><a [href]="logoutUrl()">Logout</a></li>
           } @else if (!session.isLoading()) {
-            <li><button type="button" class="uk-button uk-button-small sc-top-menu__login" (click)="session.login()">Login</button></li>
+            <li><button type="button" class="uk-button uk-button-primary uk-button-small sc-top-menu__login" (click)="session.login()">Login</button></li>
           }
         </ul>
       </nav>

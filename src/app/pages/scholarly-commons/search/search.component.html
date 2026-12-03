@@ -27,7 +27,7 @@
                 placeholder="Search services"
                 aria-label="Search services"
               />
-              <button class="sc-search__submit" type="button" (click)="submitQuery()">Search</button>
+              <button class="uk-button uk-button-primary" type="button" (click)="submitQuery()">Search</button>
             </div>
 <!--            <div class="sc-search__suggestions">-->
 <!--              <span class="sc-search__suggestions-label">Popular:</span>-->
@@ -49,7 +49,7 @@
           <div>
             <button
               type="button"
-              class="sc-result-card uk-card-hover uk-padding-small sc-task-card"
+              class="uk-card uk-card-default uk-card-hover uk-padding-small sc-result-card sc-task-card"
               [class.sc-task-card--pink]="task.accent === 'pink'"
               (click)="selectTask(task)"
             >
@@ -109,7 +109,7 @@
 
           <div class="sc-search__results-grid">
             @for (result of results(); track result.id) {
-              <article class="sc-result-card">
+              <article class="uk-card uk-card-default sc-result-card">
                 <div class="sc-result-card__head">
                   @if (result.logo) {
                     <!-- eslint-disable-next-line @angular-eslint/template/prefer-ngsrc -- API-supplied image of unknown size -->
@@ -140,16 +140,16 @@
                 }
                 <div class="sc-result-card__tags">
                   @if (result.category) {
-                    <span class="sc-chip">{{ result.category }}</span>
+                    <span class="uk-label">{{ result.category }}</span>
                   }
-                  @if (result.targetUsers.length) {
-                    <span class="sc-chip">{{ result.targetUsers.join(', ') }}</span>
+                  @for (user of result.targetUsers; track user) {
+                    <span class="uk-label">{{ user }}</span>
                   }
                 </div>
                 <div class="sc-result-card__footer">
                   <span class="sc-result-card__provider">{{ result.provider }}</span>
                   <div class="sc-result-card__actions">
-                    <a [routerLink]="['/discover/service', result.id]" class="sc-result-card__go">Details</a>
+                    <a [routerLink]="['/discover/service', result.id]" class="uk-button uk-button-primary uk-button-small">Details</a>
                   </div>
                 </div>
               </article>
@@ -157,10 +157,10 @@
           </div>
 
           @if (!loading() && !error() && results().length === 0) {
-            <div class="sc-empty-state">
+            <div class="uk-card uk-card-default uk-card-body uk-text-center sc-empty-state">
               <h3 class="sc-empty-state__title">No services match those filters</h3>
               <p class="sc-empty-state__note">Try removing a filter, or search for a task instead.</p>
-              <button type="button" class="sc-empty-state__reset" (click)="clearAll()">Reset search</button>
+              <button type="button" class="uk-button uk-button-primary uk-button-small sc-empty-state__reset" (click)="clearAll()">Reset search</button>
             </div>
           }
 
@@ -207,7 +207,7 @@
       </div>
       <!-- Above the results on phones (collapsed behind "Refine"), beside them from @m (960px). -->
       <div class="uk-width-1-1 uk-width-1-4@m uk-flex-first uk-flex-last@m">
-        <aside class="sc-refine">
+        <aside class="uk-card uk-card-default sc-refine">
           <ul class="uk-hidden@m uk-accordion-default" uk-accordion>
             <li>
               <a class="uk-accordion-title sc-refine__accordion-title" href="#">Refine <span uk-accordion-icon></span></a>

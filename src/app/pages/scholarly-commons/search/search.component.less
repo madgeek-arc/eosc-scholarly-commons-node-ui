@@ -2,13 +2,13 @@
 
 :host {
   display: block;
-  font-family: @sc-font-body;
-  color: @sc-ink;
-  background: @sc-bg;
+  font-family: @font-body;
+  color: @global-emphasis-color;
+  background: @global-muted-background;
 }
 
 h1, h2, h3 {
-  font-family: @sc-font-heading;
+  font-family: @font-heading;
   font-weight: 500;
   letter-spacing: -0.015em;
   margin: 0;
@@ -20,18 +20,16 @@ h1, h2, h3 {
 button.sc-search__suggestion,
 button.sc-search__clear,
 button.sc-refine__clear,
-button.sc-refine__item,
-button.sc-empty-state__reset {
+button.sc-refine__item {
   appearance: none;
   font-family: inherit;
   cursor: pointer;
   text-align: left;
 }
 
-// UIkit override attempted: same native-<button> reset as above, split out for the text-only buttons. The pill
-// buttons (.sc-refine__item, .sc-empty-state__reset) are left out on purpose: they set their own background and
-// border further down, and this selector's `button.` qualifier outranks their single-class rules, so including
-// them wiped the fill and outline (the active facet and "Reset search" rendered white text on a white card).
+// UIkit override attempted: same native-<button> reset as above, split out for the text-only buttons. The facet
+// pill (.sc-refine__item) is left out on purpose: it sets its own background and border further down, and this
+// selector's `button.` qualifier outranks its single-class rules, so including it wiped the fill and outline.
 button.sc-search__suggestion,
 button.sc-search__clear,
 button.sc-refine__clear {
@@ -49,20 +47,19 @@ button.sc-task-card {
   text-align: left;
 }
 
-.sc-accent-teal { color: @sc-teal; }
-.sc-accent-pink { color: @sc-pink; }
+.sc-accent-teal { color: @global-primary-background; }
+.sc-accent-pink { color: @brand-teal; }
 
-// UIkit override attempted: UIkit has no rounded pill "chip" utility for facet/category tags at
-// this exact grey-on-grey styling; centralised in the shared mixin so it isn't copy-pasted per card.
-.sc-chip {
-  .sc-chip();
+// The category and target-user tags are uk-label; the shared mixin carries the "UIkit override attempted" note.
+.sc-result-card__tags .uk-label {
+  .sc-label-wrap();
 }
 
 // --- hero -------------------------------------------------------------
 // UIkit override attempted: uk-section-primary/uk-cover don't offer a two-column hero with a
 // pill search box; the layout and colors are bespoke to this design.
 .sc-search__hero {
-  background: #fff;
+  background: @global-background;
 }
 
 .sc-search__hero-inner {
@@ -97,7 +94,7 @@ button.sc-task-card {
   margin: 0;
   font-size: 16.5px;
   line-height: 1.55;
-  color: @sc-muted;
+  color: @global-color;
   max-width: 54ch;
 }
 
@@ -114,8 +111,8 @@ button.sc-task-card {
 .sc-search__input-row {
   display: flex;
   gap: 8px;
-  background: @sc-bg;
-  border: 1px solid @sc-border;
+  background: @global-muted-background;
+  border: 1px solid @global-border;
   border-radius: @sc-radius-pill;
   padding: 6px 6px 6px 8px;
 
@@ -132,22 +129,15 @@ button.sc-task-card {
   padding: 10px 14px;
   font-size: 16px;
   font-family: inherit;
-  color: @sc-ink;
+  color: @global-emphasis-color;
   border: none;
   // Focus is shown on .sc-search__input-row (:focus-within) instead.
   outline: none;
   background: transparent;
 
   &::placeholder {
-    color: @sc-faint;
+    color: @global-muted-color;
   }
-}
-
-.sc-search__submit {
-  .sc-pill-button();
-  padding: 11px 26px;
-  font-size: 15px;
-  cursor: pointer;
 }
 
 .sc-search__suggestions {
@@ -155,17 +145,17 @@ button.sc-task-card {
   gap: 9px;
   flex-wrap: wrap;
   font-size: 13px;
-  color: @sc-muted;
+  color: @global-color;
   padding-left: 8px;
   align-items: center;
 }
 
 .sc-search__suggestions-label {
-  color: @sc-faint;
+  color: @global-muted-color;
 }
 
 .sc-search__suggestion {
-  color: @sc-teal;
+  color: @global-primary-background;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -180,7 +170,7 @@ button.sc-task-card {
   font-size: 11.5px;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: @sc-faint;
+  color: @global-muted-color;
   margin-bottom: 14px;
 }
 
@@ -197,12 +187,12 @@ button.sc-task-card {
     width: 30px;
     height: 4px;
     border-radius: @sc-radius-pill;
-    background: @sc-teal;
+    background: @global-primary-background;
     margin-bottom: 12px;
   }
 
   &--pink &__bar {
-    background: @sc-pink;
+    background: @brand-teal;
   }
 
   // UIkit override attempted: same as .sc-search__title; UIkit's heading sizes don't match this design's scale.
@@ -214,7 +204,7 @@ button.sc-task-card {
   &__note {
     font-size: 13px;
     line-height: 1.45;
-    color: @sc-muted;
+    color: @global-color;
   }
 }
 
@@ -265,12 +255,12 @@ button.sc-task-card {
 
 .sc-search__count {
   font-size: 13px;
-  color: @sc-faint;
+  color: @global-muted-color;
 }
 
 .sc-search__clear {
   font-size: 13px;
-  color: @sc-teal;
+  color: @global-primary-background;
 }
 
 // UIkit override attempted: uk-child-width-* needs fixed column counts per breakpoint, while this grid fills the row
@@ -281,10 +271,10 @@ button.sc-task-card {
   gap: 18px;
 }
 
+// The card surface is uk-card uk-card-default.
 // UIkit override attempted: uk-card doesn't provide this rounded-pill order/status badge or the
 // initials-avatar fallback used when a service has no provided logo image.
 .sc-result-card {
-  .sc-card();
   padding: 22px 24px 18px;
   display: flex;
   flex-direction: column;
@@ -316,11 +306,11 @@ button.sc-task-card {
     justify-content: center;
     font-weight: 700;
     font-size: 14px;
-    color: #fff;
-    background: @sc-teal;
+    color: @global-inverse-color;
+    background: @global-primary-background;
 
     &--pink {
-      background: @sc-pink;
+      background: @brand-teal;
     }
   }
 
@@ -328,26 +318,26 @@ button.sc-task-card {
     flex: none;
     font-size: 12px;
     font-weight: 700;
-    color: #B03A62;
-    background: @sc-bg;
+    color: @accent-rose;
+    background: @global-muted-background;
     border-radius: @sc-radius-pill;
     padding: 5px 12px;
 
     &--open {
-      color: @sc-teal;
+      color: @global-primary-background;
     }
   }
 
   &__name a {
     font-size: 19px;
-    color: @sc-ink;
+    color: @global-emphasis-color;
     text-decoration: none;
   }
 
   &__tagline {
     font-size: 13.5px;
     line-height: 1.35;
-    color: @sc-teal;
+    color: @global-primary-background;
     margin-top: 3px;
   }
 
@@ -355,7 +345,7 @@ button.sc-task-card {
     margin: 0;
     font-size: 13.5px;
     line-height: 1.55;
-    color: @sc-muted;
+    color: @global-color;
     text-wrap: pretty;
   }
 
@@ -372,34 +362,23 @@ button.sc-task-card {
     justify-content: space-between;
     gap: 10px;
     padding-top: 14px;
-    border-top: 1px solid @sc-border-soft;
+    border-top: 1px solid @global-border;
     flex-wrap: wrap;
   }
 
   &__provider {
     font-size: 12px;
-    color: @sc-faint;
+    color: @global-muted-color;
   }
 
   &__actions {
     display: flex;
     gap: 8px;
   }
-
-  &__go {
-    .sc-pill-button();
-    font-size: 13px;
-    padding: 8px 18px;
-    text-decoration: none;
-  }
 }
 
-// UIkit override attempted: uk-alert doesn't match this card's centered empty-state layout with a
-// pill reset action.
+// The card surface is uk-card uk-card-default uk-card-body, centred with uk-text-center.
 .sc-empty-state {
-  .sc-card();
-  padding: 44px;
-  text-align: center;
 
   // UIkit override attempted: same as .sc-search__title; UIkit's heading sizes don't match this design's scale.
   &__title {
@@ -410,21 +389,13 @@ button.sc-task-card {
   &__note {
     margin: 0 0 16px;
     font-size: 14px;
-    color: @sc-muted;
-  }
-
-  &__reset {
-    display: inline-block;
-    .sc-pill-button();
-    font-size: 13px;
-    padding: 9px 20px;
+    color: @global-color;
   }
 }
 
 .sc-refine {
   flex: 1 1 288px;
   max-width: 100%;
-  .sc-card();
   padding: 22px 22px 26px;
 
   &__head {
@@ -446,7 +417,7 @@ button.sc-task-card {
 
   &__clear {
     font-size: 13px;
-    color: @sc-teal;
+    color: @global-primary-background;
   }
 
   &__group {
@@ -458,7 +429,7 @@ button.sc-task-card {
     font-size: 11px;
     letter-spacing: .12em;
     text-transform: uppercase;
-    color: @sc-faint;
+    color: @global-muted-color;
     margin-bottom: 9px;
   }
 
@@ -474,14 +445,14 @@ button.sc-task-card {
     font-size: 12.5px;
     padding: 6px 13px;
     border-radius: @sc-radius-pill;
-    border: 1px solid @sc-border-strong;
-    background: #fff;
-    color: @sc-muted;
+    border: 1px solid @border-input;
+    background: @global-background;
+    color: @global-color;
 
     &--active {
-      background: @sc-teal;
-      color: #fff;
-      border-color: @sc-teal;
+      background: @global-primary-background;
+      color: @global-inverse-color;
+      border-color: @global-primary-background;
     }
   }
 }

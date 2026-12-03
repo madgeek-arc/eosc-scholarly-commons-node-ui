@@ -2,27 +2,27 @@
 
 :host {
   display: block;
-  font-family: @sc-font-body;
-  color: @sc-ink;
-  background: @sc-bg;
+  font-family: @font-body;
+  color: @global-emphasis-color;
+  background: @global-muted-background;
 }
 
 h1, h2, h3 {
-  font-family: @sc-font-heading;
+  font-family: @font-heading;
   font-weight: 500;
   letter-spacing: -0.015em;
   margin: 0;
 }
 
-.sc-chip {
-  .sc-chip();
+// The hero and tag pills are uk-label; the shared mixin carries the "UIkit override attempted" note.
+.sc-hero__pills .uk-label,
+.sc-tags .uk-label {
+  .sc-label-wrap();
 }
 
-// UIkit override attempted: the hero pills, terms links and resource cards below are plain <a> links styled
-// with the brand colours. uk-link-reset forces `color: inherit !important`, which would turn the white text
-// of the "Go to service" pill dark, so only the hover underline from UIkit's `a:hover` is removed here.
-.sc-hero__go,
-.sc-hero__secondary,
+// UIkit override attempted: the terms links and resource cards below are plain <a> links styled with the brand
+// colours. uk-link-reset forces `color: inherit !important` on them and their text, so only the hover underline from
+// UIkit's `a:hover` is removed here.
 .sc-terms-links a,
 .sc-resource {
   text-decoration: none;
@@ -38,41 +38,30 @@ h1, h2, h3 {
 .sc-detail__breadcrumb {
   padding: 16px 32px 0;
   font-size: 13px;
-  color: @sc-faint;
+  color: @global-muted-color;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 
   a {
-    color: @sc-faint;
+    color: @global-muted-color;
     text-decoration: none;
   }
 
   &-current {
-    color: @sc-muted;
+    color: @global-color;
   }
 }
 
 // --- hero card ------------------------------------------------------------
-// UIkit override attempted: uk-card has no top accent-bar variant, and the two-column
-// content/actions split with a pill "Go to service" button is bespoke to this design.
+// The card surface is uk-card uk-card-default and the actions are uk-button.
+// UIkit override attempted: uk-card has no two-column content/actions split, so the layout below is bespoke.
 .sc-detail__hero-section {
   padding: 22px 32px 0;
 }
 
 .sc-hero {
-  .sc-card();
-  border-radius: 24px;
   overflow: hidden;
-
-  &__accent-bar {
-    height: 6px;
-    background: @sc-teal;
-  }
-
-  &--pink &__accent-bar {
-    background: @sc-pink;
-  }
 
   &__body {
     padding: 30px 34px 28px;
@@ -115,12 +104,8 @@ h1, h2, h3 {
     justify-content: center;
     font-weight: 700;
     font-size: 25px;
-    color: #fff;
-    background: @sc-teal;
-  }
-
-  &--pink &__avatar {
-    background: @sc-pink;
+    color: @global-inverse-color;
+    background: @global-primary-background;
   }
 
   &__name-row {
@@ -144,18 +129,14 @@ h1, h2, h3 {
 
   &__abbr {
     font-size: 13px;
-    color: @sc-faint;
+    color: @global-muted-color;
   }
 
   &__tagline {
     font-size: 17px;
-    color: @sc-teal;
+    color: @global-primary-background;
     margin-top: 5px;
     max-width: 52ch;
-  }
-
-  &--pink &__tagline {
-    color: @sc-pink;
   }
 
   &__pills {
@@ -168,7 +149,7 @@ h1, h2, h3 {
     margin: 20px 0 0;
     font-size: 16px;
     line-height: 1.6;
-    color: @sc-muted;
+    color: @global-color;
     max-width: 70ch;
     text-wrap: pretty;
   }
@@ -180,18 +161,6 @@ h1, h2, h3 {
     gap: 10px;
   }
 
-  &__go {
-    .sc-pill-button();
-    text-align: center;
-    padding: 14px;
-    font-weight: 700;
-    font-size: 15.5px;
-  }
-
-  &--pink &__go {
-    background: @sc-pink;
-  }
-
   &__actions-row {
     display: flex;
     gap: 8px;
@@ -199,12 +168,6 @@ h1, h2, h3 {
 
   &__secondary {
     flex: 1;
-    text-align: center;
-    padding: 10px;
-    font-size: 13px;
-    color: @sc-muted;
-    border: 1px solid @sc-border-strong;
-    border-radius: @sc-radius-pill;
   }
 }
 
@@ -236,9 +199,8 @@ h1, h2, h3 {
   gap: 18px;
 }
 
+// The panel surface is uk-card uk-card-default (uk-card-secondary for "At a glance").
 .sc-panel {
-  .sc-card();
-  border-radius: 20px;
   padding: 26px 28px;
 
   &--side {
@@ -264,10 +226,10 @@ h1, h2, h3 {
 }
 
 .sc-benefit {
-  border: 1px solid @sc-border-soft;
+  border: 1px solid @global-border;
   border-radius: 16px;
   padding: 18px 20px;
-  background: @sc-bg;
+  background: @global-muted-background;
 
   // UIkit override attempted: same as .sc-hero__name; UIkit's heading sizes don't match this design's scale.
   &__title {
@@ -278,7 +240,7 @@ h1, h2, h3 {
   &__desc {
     font-size: 13.5px;
     line-height: 1.5;
-    color: @sc-muted;
+    color: @global-color;
   }
 }
 
@@ -289,7 +251,7 @@ h1, h2, h3 {
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 14px;
   padding: 15px 0;
-  border-bottom: 1px solid @sc-border-soft;
+  border-bottom: 1px solid @global-border;
 
   &:last-child {
     border-bottom: none;
@@ -299,13 +261,13 @@ h1, h2, h3 {
     width: 27px;
     height: 27px;
     border-radius: @sc-radius-pill;
-    border: 1.5px solid @sc-teal;
+    border: 1.5px solid @global-primary-background;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 12.5px;
-    color: @sc-teal;
+    color: @global-primary-background;
   }
 
   // UIkit override attempted: same as .sc-hero__name; UIkit's heading sizes don't match this design's scale.
@@ -316,7 +278,7 @@ h1, h2, h3 {
   &__desc {
     font-size: 13.5px;
     line-height: 1.5;
-    color: @sc-muted;
+    color: @global-color;
     margin-top: 2px;
   }
 }
@@ -328,7 +290,7 @@ h1, h2, h3 {
 }
 
 .sc-usecase {
-  border: 1px solid @sc-border-soft;
+  border: 1px solid @global-border;
   border-radius: 16px;
   overflow: hidden;
 
@@ -345,7 +307,7 @@ h1, h2, h3 {
   &__desc {
     font-size: 13px;
     line-height: 1.5;
-    color: @sc-muted;
+    color: @global-color;
   }
 }
 
@@ -356,33 +318,33 @@ h1, h2, h3 {
 }
 
 .sc-resource {
-  border: 1px solid @sc-border-soft;
+  border: 1px solid @global-border;
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: @sc-bg;
+  background: @global-muted-background;
 
   &__title {
     font-size: 14.5px;
     font-weight: 700;
-    color: @sc-ink;
+    color: @global-emphasis-color;
   }
 
   &__desc {
     font-size: 12.5px;
-    color: @sc-muted;
+    color: @global-color;
   }
 
   &__origin {
     font-size: 11px;
     font-weight: 700;
-    color: @sc-teal;
+    color: @global-primary-background;
     margin-top: 4px;
 
     &--pink {
-      color: @sc-pink;
+      color: @brand-teal;
     }
   }
 }
@@ -395,7 +357,7 @@ h1, h2, h3 {
 
 .sc-related {
   display: block;
-  border: 1px solid @sc-border-soft;
+  border: 1px solid @global-border;
   border-radius: 16px;
   padding: 18px;
   text-decoration: none;
@@ -420,21 +382,21 @@ h1, h2, h3 {
     justify-content: center;
     font-weight: 700;
     font-size: 13px;
-    color: #fff;
-    background: @sc-teal;
+    color: @global-inverse-color;
+    background: @global-primary-background;
     margin-bottom: 10px;
   }
 
   &__name {
-    font-family: @sc-font-heading;
+    font-family: @font-heading;
     font-size: 15.5px;
-    color: @sc-ink;
+    color: @global-emphasis-color;
   }
 
   &__tagline {
     font-size: 12.5px;
     line-height: 1.45;
-    color: @sc-muted;
+    color: @global-color;
     margin-top: 3px;
   }
 }
@@ -456,13 +418,13 @@ h1, h2, h3 {
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: @sc-faint;
+    color: @global-muted-color;
   }
 
   &__value {
     font-size: 13.5px;
     line-height: 1.45;
-    color: @sc-ink;
+    color: @global-emphasis-color;
   }
 }
 
@@ -475,7 +437,7 @@ h1, h2, h3 {
   &__desc {
     font-size: 13px;
     line-height: 1.5;
-    color: @sc-muted;
+    color: @global-color;
     margin-top: 5px;
   }
 }
@@ -487,17 +449,17 @@ h1, h2, h3 {
   font-size: 13.5px;
 
   a {
-    color: @sc-teal;
+    color: @global-primary-background;
   }
 }
 
 .sc-terms-note {
   font-size: 12.5px;
   line-height: 1.5;
-  color: @sc-muted;
+  color: @global-color;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid @sc-border-soft;
+  border-top: 1px solid @global-border;
 }
 
 .sc-identifiers {
@@ -505,17 +467,17 @@ h1, h2, h3 {
   flex-direction: column;
   gap: 10px;
   font: 12px ui-monospace, Menlo, monospace;
-  color: @sc-muted;
+  color: @global-color;
   word-break: break-all;
 
   &__label {
     display: block;
-    font-family: @sc-font-body;
+    font-family: @font-body;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: @sc-faint;
+    color: @global-muted-color;
     margin-bottom: 2px;
   }
 }

@@ -7,9 +7,7 @@
     </div>
 
     <section class="uk-container uk-container-expand sc-detail__hero-section">
-      <div class="sc-hero">
-<!--        <div class="sc-hero" [class.sc-hero&#45;&#45;pink]="service.accent === 'pink'">-->
-<!--        <div class="sc-hero__accent-bar"></div>-->
+      <div class="uk-card uk-card-default sc-hero">
         <div class="sc-hero__body">
           <div class="sc-hero__main">
             <div class="sc-hero__identity">
@@ -33,19 +31,19 @@
             </div>
             <div class="sc-hero__pills">
               @if (service.category) {
-                <span class="sc-chip">{{ service.category }}</span>
+                <span class="uk-label">{{ service.category }}</span>
               }
               @if (service.order) {
-                <span class="sc-chip">{{ service.order }}</span>
+                <span class="uk-label">{{ service.order }}</span>
               }
               @if (service.trl !== null) {
-                <span class="sc-chip">TRL {{ service.trl }}</span>
+                <span class="uk-label">TRL {{ service.trl }}</span>
               }
               @if (service.targetUsersSummary) {
-                <span class="sc-chip">{{ service.targetUsersSummary }}</span>
+                <span class="uk-label">{{ service.targetUsersSummary }}</span>
               }
               @if (service.languagesSummary) {
-                <span class="sc-chip">{{ service.languagesSummary }}</span>
+                <span class="uk-label">{{ service.languagesSummary }}</span>
               }
             </div>
             @if (service.description) {
@@ -54,15 +52,15 @@
           </div>
           <div class="sc-hero__actions">
             @if (service.webpage) {
-              <a class="sc-hero__go" [href]="service.webpage" target="_blank" rel="noopener noreferrer">Go to service</a>
+              <a class="uk-button uk-button-primary" [href]="service.webpage" target="_blank" rel="noopener noreferrer">Go to service</a>
             }
             @if (service.userManual || service.helpdesk) {
               <div class="sc-hero__actions-row">
                 @if (service.userManual) {
-                  <a class="sc-hero__secondary" [href]="service.userManual" target="_blank" rel="noopener noreferrer">User manual</a>
+                  <a class="uk-button uk-button-default uk-button-small sc-hero__secondary" [href]="service.userManual" target="_blank" rel="noopener noreferrer">User manual</a>
                 }
                 @if (service.helpdesk) {
-                  <a class="sc-hero__secondary" [href]="service.helpdesk" target="_blank" rel="noopener noreferrer">Helpdesk</a>
+                  <a class="uk-button uk-button-default uk-button-small sc-hero__secondary" [href]="service.helpdesk" target="_blank" rel="noopener noreferrer">Helpdesk</a>
                 }
               </div>
             }
@@ -76,7 +74,7 @@
         <div class="sc-detail__main-col">
 
           @if (service.benefits.length) {
-            <div class="sc-panel">
+            <div class="uk-card uk-card-default sc-panel">
               <h2 class="sc-panel__title">What you can do with it</h2>
               <div class="sc-benefits-grid">
                 @for (benefit of service.benefits; track benefit.title) {
@@ -90,7 +88,7 @@
           }
 
           @if (service.useCases.length) {
-            <div class="sc-panel">
+            <div class="uk-card uk-card-default sc-panel">
               <h2 class="sc-panel__title">Used in practice</h2>
               <div class="sc-usecases-grid">
                 @for (useCase of service.useCases; track useCase.title) {
@@ -112,7 +110,7 @@
           }
 
           @if (relatedServices().length) {
-            <div class="sc-panel">
+            <div class="uk-card uk-card-default sc-panel">
               <h2 class="sc-panel__title">Related services</h2>
               <div class="sc-related-grid">
                 @for (related of relatedServices(); track related.id) {
@@ -134,7 +132,7 @@
 
         <aside class="sc-detail__side-col">
           @if (atAGlance().length) {
-            <div class="sc-panel sc-panel--side uk-card-primary-light">
+            <div class="uk-card uk-card-secondary sc-panel sc-panel--side">
               <h3 class="sc-panel__title sc-panel__title--small">At a glance</h3>
               <div class="sc-facts">
                 @for (fact of atAGlance(); track fact.label) {
@@ -148,7 +146,7 @@
           }
 
           @if (service.provider) {
-            <div class="sc-panel sc-panel--side">
+            <div class="uk-card uk-card-default sc-panel sc-panel--side">
               <h3 class="sc-panel__title sc-panel__title--small">Provider</h3>
               <div class="sc-provider__name">{{ service.provider }}</div>
               <div class="sc-provider__desc">Operates this service as part of the EOSC Scholarly Commons Node.</div>
@@ -156,7 +154,7 @@
           }
 
           @if (hasPolicies()) {
-            <div class="sc-panel sc-panel--side">
+            <div class="uk-card uk-card-default sc-panel sc-panel--side">
               <h3 class="sc-panel__title sc-panel__title--small">Terms &amp; policies</h3>
               <div class="sc-terms-links">
                 @if (service.termsOfUse) {
@@ -174,7 +172,7 @@
           }
 
           @if (hasIdentifiers()) {
-            <div class="sc-panel sc-panel--side">
+            <div class="uk-card uk-card-default sc-panel sc-panel--side">
               <h3 class="sc-panel__title sc-panel__title--small">Identifiers</h3>
               <div class="sc-identifiers">
                 @if (service.doi) {
@@ -188,17 +186,17 @@
           }
 
           @if (service.tags.length) {
-            <div class="sc-panel sc-panel--side">
+            <div class="uk-card uk-card-default sc-panel sc-panel--side">
               <h3 class="sc-panel__title sc-panel__title--small">Tags</h3>
               <div class="sc-tags">
                 @for (tag of service.tags; track tag) {
-                  <span class="sc-chip">{{ tag }}</span>
+                  <span class="uk-label">{{ tag }}</span>
                 }
               </div>
             </div>
           }
           @if (service.resources.length) {
-            <div class="sc-panel sc-panel--side">
+            <div class="uk-card uk-card-default sc-panel sc-panel--side">
               <h2 class="sc-panel__title">Documentation, training and support</h2>
               <div class="sc-resources-grid">
                 @for (resource of service.resources; track resource.url) {
