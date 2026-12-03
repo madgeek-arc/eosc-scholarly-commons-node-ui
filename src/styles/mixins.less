@@ -7,6 +7,8 @@
 @import (reference) 'uikit/src/less/components/variables.less';
 // The fork's theme, in place of resource-catalogue-ui-openaire's src/styles/uikit/_variables.
 @import (reference) '../assets/eosc-scholarly-node-theme/less/variables';
+@import (reference) '../assets/eosc-scholarly-node-theme/less/card';
+@import (reference) '../assets/eosc-scholarly-node-theme/less/section';
 
 // The vertical divider between a list's filter and sort controls, as tall as the small controls beside it.
 // UIkit's .uk-divider-vertical is 100px tall (@divider-vertical-height), with no size modifiers.
@@ -65,5 +67,43 @@
     block-size: auto;
     min-block-size: ~"calc(@{min-lines}lh + @{form-multi-line-padding-vertical} * 2)";
     max-block-size: ~"calc(@{max-lines}lh + @{form-multi-line-padding-vertical} * 2)";
+  }
+}
+
+// The title band at the top of the provider, service and datasource forms: the action and the record's name on the
+// left, Submit on the right, light on the theme's indigo. resource-catalogue-ui-openaire draws it from its global
+// service-catalogue-theme.less, which is not loaded here (it restyles html, body, the headings, buttons and fields, and
+// pulls fonts from Google). uk-section-primary with uk-light would give the gradient and the light-on-dark text and
+// buttons, but the band's markup is catalogue-ui's (hands-off) or kept identical to the other repo's (the provider
+// form), so neither takes the classes; the mixin applies the same values. The light colours follow UIkit's inverse
+// formula (@inverse-global-color is the inverse colour at 70%), and Submit becomes the white button UIkit's
+// .uk-light gives .uk-button-secondary, with the indigo as its text.
+.form-title-bar() {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: @global-small-gutter;
+  padding: @global-small-gutter @global-gutter;
+  border-radius: @card-border-radius;
+  background-color: @global-primary-background;
+  background-image: @section-primary-gradient;
+  color: fade(@global-inverse-color, 70%);
+
+  .providerName,
+  .providerName strong {
+    color: @global-inverse-color;
+  }
+
+  .uk-button-secondary {
+    background-color: @global-inverse-color;
+    border-color: @global-inverse-color;
+    color: @global-primary-background;
+
+    &:hover,
+    &:focus-visible {
+      background-color: @surface-focus;
+      border-color: @surface-focus;
+      color: @global-primary-background;
+    }
   }
 }
