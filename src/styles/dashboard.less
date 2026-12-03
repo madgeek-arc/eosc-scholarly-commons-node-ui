@@ -143,7 +143,7 @@
   .titleLogo {
     padding: 10px 20px;
     border: 1px solid @global-border;
-    border-radius: 6px;
+    border-radius: @card-border-radius;
     background: @global-background;
   }
 }
@@ -162,20 +162,22 @@
 .uk-button-blue:extend(.uk-button-primary all) {}
 .uk-text-blue:extend(.uk-text-primary all) {}
 
-// UIkit override attempted: uk-text-large is 20px with a 1.5 line height; the count above a list is 22px on 29px.
-p.big-text {
-  font-size: 22px;
-  line-height: 29px;
-}
-
-// UIkit override attempted: uk-card-default has a shadow and no border, and uk-card-small changes the padding; a
-// list card is flat, with a 1px border, and its text is small.
+// UIkit override attempted: the list templates are shared with resource-catalogue-ui-openaire (admin-dashboard is
+// byte-identical in both repos), where uk-card-default has a shadow and no border, so they use a plain uk-card. Here
+// it takes the look of this theme's default card (the Joomla site's: flat, 1px border, 8px corners), and small text.
 .service-list-card-dashboard {
   font-size: @global-small-font-size;
   line-height: 22px;
-  background: @global-background;
-  border: 1px solid @global-border;
-  border-radius: 6px;
+  background: @card-default-background;
+  border: @card-default-border-width solid @card-default-border;
+  border-radius: @card-border-radius;
+}
+
+// UIkit override attempted: as above, the shared templates use their own class for the count above a list; it takes
+// this theme's large text size (uk-text-large, 22px, the size it already had), with tighter lines.
+p.big-text {
+  font-size: @text-large-font-size;
+  line-height: 29px;
 }
 
 //
@@ -254,7 +256,7 @@ p.big-text {
   box-sizing: border-box;
   width: 44%;
   padding: 25px 30px;
-  border-radius: 4px;
+  border-radius: @card-border-radius;
   background: @global-background;
   box-shadow: 0 3px 30px rgba(0, 0, 0, 0.09), 0 3px 30px rgba(0, 0, 0, 0.06);
 
