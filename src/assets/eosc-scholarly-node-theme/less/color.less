@@ -37,6 +37,10 @@
 @surface-focus: #eeeff8;
 @border: #E3E5F0;
 @border-input: #CFD2E5;
+// The edge of a form field or checkbox: 3.4:1 on white and 3.2:1 on @surface-muted, the 3:1 WCAG 1.4.11 asks of a
+// control's boundary. The Joomla theme draws fields with @border-input (1.5:1), which left empty fields hard to find
+// on the long provider and service forms.
+@border-control: #8389A8;
 
 // States
 @danger: #9B1B30;

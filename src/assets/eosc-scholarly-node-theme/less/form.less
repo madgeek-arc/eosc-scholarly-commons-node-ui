@@ -23,8 +23,8 @@
 @form-radio-checked-focus-background: @brand-indigo-deep;
 @form-radio-disabled-background: @surface-muted;
 
-// YOOtheme-only
-@form-border: @border-input;
+// YOOtheme-only. Darker than the Joomla theme's #CFD2E5 so fields and checkboxes stand out (see @border-control).
+@form-border: @border-control;
 @form-label-font-size: 18px;
 @form-label-color: @text-emphasis;
 
@@ -35,6 +35,13 @@
 .hook-form-disabled() { border-color: transparent !important; }
 .hook-form-danger() { border-color: @form-danger-color !important; }
 .hook-form-success() { border-color: @form-success-color !important; }
+
+// The Joomla checkbox is a borderless #e3e6f4 square (1.2:1 on white); the field border gives it a visible edge,
+// which takes the fill's colour once it is checked.
+.hook-form-radio() { border: 1px solid @form-border; }
+.hook-form-radio-checked() { border-color: @form-radio-checked-background; }
+.hook-form-radio-checked-focus() { border-color: @form-radio-checked-focus-background; }
+.hook-form-radio-disabled() { border-color: transparent; }
 
 .hook-form-misc() {
   .uk-form-danger:focus { background-color: fade(@danger, 5%); }
