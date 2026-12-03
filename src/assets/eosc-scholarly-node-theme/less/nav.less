@@ -62,6 +62,7 @@
 @navbar-dropdown-nav-item-padding: 12px 20px;
 @navbar-dropdown-nav-item-border-radius: 5px;
 @navbar-dropdown-nav-item-hover-background: @brand-indigo;
+@navbar-sticky-box-shadow: 0 2px 8px 0 rgba(34, 32, 123, 0.08);
 
 .hook-navbar-nav-item() {
   position: relative;
@@ -106,6 +107,9 @@
 .hook-navbar-dropdown-nav-item-hover() { background-color: @navbar-dropdown-nav-item-hover-background; }
 
 .hook-navbar-misc() {
+  // The shadow under the header once it sticks to the top (uk-sticky's cls-active on the Joomla site).
+  .uk-navbar-sticky:not(.uk-navbar-transparent) { box-shadow: @navbar-sticky-box-shadow; }
+
   @media (min-width: @breakpoint-medium) {
     .uk-navbar-nav > li > a { padding: 0 @navbar-nav-item-padding-horizontal-m; }
     .uk-navbar-left, .uk-navbar-right, [class*="uk-navbar-center"] { gap: @navbar-gap-m; }

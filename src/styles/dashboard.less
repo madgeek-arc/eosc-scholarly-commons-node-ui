@@ -14,10 +14,10 @@
 //
 
 @dashboard-sidebar-width: 320px;
-// The header (.sc-top-menu) is sticky at the top, 83px tall at every width: a 50px logo, 16px padding above and
-// below, and a 1px border. Unlike resource-catalogue-ui-openaire's fixed header it stays in the page's flow, so
-// only the fixed side menu starts below it, and the content needs no top margin.
-@dashboard-header-height: 83px;
+// The header (.sc-top-menu) is sticky at the top and as tall as the theme's navbar items at every width (100px, as on
+// the Joomla site). Unlike resource-catalogue-ui-openaire's fixed header it stays in the page's flow, so only the fixed
+// side menu starts below it, and the content needs no top margin.
+@dashboard-header-height: @navbar-nav-item-height;
 @dashboard-transition: 280ms cubic-bezier(.4, 0, .2, 1);
 @dashboard-toggle-size: 35px;
 

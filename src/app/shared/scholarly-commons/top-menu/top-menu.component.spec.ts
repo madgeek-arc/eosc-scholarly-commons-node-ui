@@ -121,7 +121,7 @@ describe('ScTopMenuComponent', () => {
     await TestBed.inject(Router).navigateByUrl('/news');
     await fixture.whenStable();
 
-    const activeInline = inlineLinks().filter((a) => a.classList.contains('sc-top-menu__link--active'));
+    const activeInline = inlineLinks().filter((a) => a.closest('li')?.classList.contains('uk-active'));
     expect(activeInline.map((a) => a.textContent?.trim())).toEqual(['News']);
 
     const activeDrawer = [...root.querySelectorAll('#sc-menu-offcanvas li.uk-active a')];
