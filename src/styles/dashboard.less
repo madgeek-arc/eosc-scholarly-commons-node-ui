@@ -59,11 +59,21 @@
     list-style: none;
   }
 
+  // The links carry uk-flex and uk-flex-middle in the templates, which centre the label on the icon; a display here
+  // would outrank uk-flex.
   > ul > li > a {
-    display: block;
     padding: 8px 25px;
     font-size: @global-small-font-size;
     color: @global-emphasis-color;
+  }
+
+  // UIkit override attempted: uk-link-reset would drop the underline but also keep the colour on hover, and the
+  // links' text-decoration-none class is defined nowhere; the admin template is shared byte for byte with
+  // resource-catalogue-ui-openaire, so the rule goes here. The theme underlines every link on hover, and the
+  // underline would also run through the icon.
+  > ul > li > a:hover {
+    text-decoration: none;
+    color: @global-link-color;
   }
 
   > ul > li.current_section > a {
