@@ -39,7 +39,8 @@
                 </div>
               }
             </div>
-            <div [formGroupName]="i" class="uk-width-9-10 uk-display-inline-block" [class.uk-margin-bottom]="fieldData().form.display?.hasBorder" [class.formGroupElement]="fieldData().form.display?.hasBorder">
+            <div class="uk-flex uk-flex-top" [class.uk-margin-bottom]="fieldData().form.display?.hasBorder">
+            <div [formGroupName]="i" class="uk-width-expand" [class.uk-background-muted]="fieldData().form.display?.hasBorder" [class.uk-padding]="fieldData().form.display?.hasBorder" [class.uk-border-rounded]="fieldData().form.display?.hasBorder">
               @for (control of fieldData()?.subFields; track control; let j = $index) {
                 <div>
                   <div class="">
@@ -65,11 +66,12 @@
               }
             </div>
             @if (fieldAsFormArray().length > 1) {
-              <a class="remove-element uk-padding-small uk-display-inline-block"
+              <a class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                 (click)="remove(i); updateBitSetOfComposite(fieldData(), i); unsavedChangesPrompt();">
                 <span class="material-icons">clear</span>
               </a>
             }
+            </div>
           </div>
         }
         @if (form.enabled) {
@@ -93,7 +95,7 @@
           </div>
         }
       </div>
-      <div class="uk-width-1-1 uk-display-inline-block" [class.uk-margin-bottom]="fieldData().form.display?.hasBorder" [class.formGroupElement]="fieldData().form.display?.hasBorder">
+      <div class="uk-width-1-1 uk-display-inline-block" [class.uk-margin-bottom]="fieldData().form.display?.hasBorder" [class.uk-background-muted]="fieldData().form.display?.hasBorder" [class.uk-padding]="fieldData().form.display?.hasBorder" [class.uk-border-rounded]="fieldData().form.display?.hasBorder">
         @for (control of fieldData()?.subFields; track control; let j = $index) {
           <div>
             <div class="">
