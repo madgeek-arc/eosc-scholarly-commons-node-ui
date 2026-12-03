@@ -79,7 +79,8 @@ describe('ScServiceDetailComponent', () => {
     expect(text('.sc-hero__description')).toBe('The pitch.');
     expect(text('.sc-hero__pills')).toContain('TRL 7');
     expect(text('.sc-provider__name')).toBe('Acme Research');
-    expect(text('.sc-detail__breadcrumb')).toContain('Publish');
+    expect(text('.sc-hero__pills')).toContain('Publish');
+    expect(text('.sc-detail__breadcrumb')).toBe('Services/Data Safe Vault');
   });
 
   it('lists the facts that have a value in "At a glance", and leaves out the empty ones', async () => {
@@ -173,7 +174,7 @@ describe('ScServiceDetailComponent', () => {
       await open('/discover/service/svc-1');
 
       expect(text('h1')).toBe('Data Safe Vault');
-      expect(text('.sc-detail__breadcrumb')).toContain('p-1');
+      expect(text('.sc-hero__pills')).toContain('p-1');
       expect(text('.sc-provider__name')).toBe('org-1');
     });
 

@@ -3,10 +3,6 @@
     <div class="uk-container uk-container-expand sc-detail__breadcrumb">
       <a routerLink="/discover">Services</a>
       <span>/</span>
-      @if (service.category) {
-        <span>{{ service.category }}</span>
-        <span>/</span>
-      }
       <span class="sc-detail__breadcrumb-current">{{ service.name }}</span>
     </div>
 
@@ -100,9 +96,9 @@
                 @for (useCase of service.useCases; track useCase.title) {
                   <div class="sc-usecase">
                     @if (useCase.image) {
-                      <div class="sc-usecase__image">
+                      <div class="uk-height-small uk-flex uk-flex-center uk-flex-middle">
                         <!-- eslint-disable-next-line @angular-eslint/template/prefer-ngsrc -- API-supplied image of unknown size -->
-                        <img [src]="useCase.image" [alt]="useCase.title" class="sc-usecase__photo" />
+                        <img [src]="useCase.image" [alt]="useCase.title" class="uk-width-1-1 uk-height-1-1 uk-object-contain" />
                       </div>
                     }
                     <div class="sc-usecase__body">
@@ -110,24 +106,6 @@
                       <div class="sc-usecase__desc">{{ useCase.description }}</div>
                     </div>
                   </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (service.resources.length) {
-            <div class="sc-panel">
-              <h2 class="sc-panel__title">Documentation, training and support</h2>
-              <div class="sc-resources-grid">
-                @for (resource of service.resources; track resource.url) {
-                  <a class="sc-resource" [href]="resource.url" target="_blank" rel="noopener noreferrer">
-                    <span class="sc-resource__title">{{ resource.title }}</span>
-                    <span class="sc-resource__desc">{{ resource.description }}</span>
-<!--                    <span-->
-<!--                      class="sc-resource__origin"-->
-<!--                      [class.sc-resource__origin&#45;&#45;pink]="resource.origin === 'OpenAIRE extension'"-->
-<!--                    >{{ resource.origin }}</span>-->
-                  </a>
                 }
               </div>
             </div>
@@ -215,6 +193,23 @@
               <div class="sc-tags">
                 @for (tag of service.tags; track tag) {
                   <span class="sc-chip">{{ tag }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (service.resources.length) {
+            <div class="sc-panel sc-panel--side">
+              <h2 class="sc-panel__title">Documentation, training and support</h2>
+              <div class="sc-resources-grid">
+                @for (resource of service.resources; track resource.url) {
+                  <a class="sc-resource" [href]="resource.url" target="_blank" rel="noopener noreferrer">
+                    <span class="sc-resource__title">{{ resource.title }}</span>
+                    <span class="sc-resource__desc">{{ resource.description }}</span>
+                    <!--                    <span-->
+                    <!--                      class="sc-resource__origin"-->
+                    <!--                      [class.sc-resource__origin&#45;&#45;pink]="resource.origin === 'OpenAIRE extension'"-->
+                    <!--                    >{{ resource.origin }}</span>-->
+                  </a>
                 }
               </div>
             </div>
