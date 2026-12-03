@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
+import {ViewportScroller} from '@angular/common';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
 import {Observable, of, throwError} from 'rxjs';
@@ -46,6 +47,7 @@ describe('ScTopMenuComponent', () => {
     login: vi.fn(),
   };
   const getMyProviders = vi.fn<() => Observable<Provider[]>>(() => of([]));
+  const setOffset = vi.fn<(offset: () => [number, number]) => void>();
 
   const inlineLinks = () => [...root.querySelectorAll<HTMLAnchorElement>('nav.sc-top-menu__nav a')];
   const drawerLinks = () => [...root.querySelectorAll<HTMLAnchorElement>('#sc-menu-offcanvas nav[aria-label="Main"] a')];
@@ -67,6 +69,7 @@ describe('ScTopMenuComponent', () => {
     initials.set('AL');
     session.login.mockReset();
     getMyProviders.mockReset().mockReturnValue(of([]));
+    setOffset.mockReset();
     // The drawer is controlled by UIkit, which the app loads as a global script.
     vi.stubGlobal('UIkit', {offcanvas});
     TestBed.configureTestingModule({
@@ -77,6 +80,7 @@ describe('ScTopMenuComponent', () => {
         ]),
         {provide: UserSessionService, useValue: session},
         {provide: UserService, useValue: {getMyProviders}},
+        {provide: ViewportScroller, useValue: {setOffset}},
       ],
     });
     fixture = TestBed.createComponent(ScTopMenuComponent);
@@ -98,6 +102,15 @@ describe('ScTopMenuComponent', () => {
   it('gives the menu button and the drawer close button a name for screen readers', () => {
     expect(root.querySelector('.sc-top-menu__toggle')?.getAttribute('aria-label')).toBe('Open menu');
     expect(root.querySelector('.uk-offcanvas-close')?.getAttribute('aria-label')).toBe('Close menu');
+  });
+
+  it('makes in-page jumps stop below the sticky header, at its current height', () => {
+    const header = root.querySelector<HTMLElement>('header.sc-top-menu')!;
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({height: 100} as DOMRect);
+
+    expect(setOffset).toHaveBeenCalledTimes(1);
+    const offset = setOffset.mock.calls[0][0];
+    expect(offset()).toEqual([0, 100]);
   });
 
   it('points the logo link at the home page', () => {

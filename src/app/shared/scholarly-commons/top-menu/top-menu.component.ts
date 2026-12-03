@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { NgOptimizedImage, ViewportScroller } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, filter, map, of, startWith, switchMap } from 'rxjs';
@@ -23,6 +23,14 @@ export class ScTopMenuComponent {
   protected readonly session = inject(UserSessionService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
+
+  constructor() {
+    // The header is sticky, so an in-page jump (ViewportScroller.scrollToAnchor, such as the search page's scroll to
+    // its results) has to stop below it rather than at the top of the window, where the header would cover it.
+    // Read at each jump, since the header's height changes with the window.
+    inject(ViewportScroller).setOffset(() => [0, this.header().nativeElement.getBoundingClientRect().height]);
+  }
 
   /** The roles that may open the administration pages, as in resource-catalogue-ui-openaire's menu. */
   protected readonly isAdmin = computed(() =>
