@@ -172,6 +172,21 @@
 .uk-button-blue:extend(.uk-button-primary all) {}
 .uk-text-blue:extend(.uk-text-primary all) {}
 
+// The shared templates mark a resource's status with a class on a wrapper around a plain uk-label (approved, pending,
+// rejected, inactive), which resource-catalogue-ui-openaire's catalogue theme colours green, orange, red and blue; here
+// they take this theme's success, warning and danger labels.
+.approved .uk-label:extend(.uk-label-success all) {}
+.pending .uk-label:extend(.uk-label-warning all) {}
+.rejected .uk-label:extend(.uk-label-danger all) {}
+
+// UIkit override attempted: UIkit has no neutral label, and the default one (brand-teal on brand-teal-light) is too
+// close to the success label to tell Inactive from Approved beside it; Inactive is muted text on the muted background
+// (4.6:1).
+.inactive .uk-label {
+  background: @global-muted-background;
+  color: @global-muted-color;
+}
+
 // UIkit override attempted: the list templates are shared with resource-catalogue-ui-openaire (admin-dashboard is
 // byte-identical in both repos), where uk-card-default has a shadow and no border, so they use a plain uk-card. Here
 // it takes the look of this theme's default card (the Joomla site's: flat, 1px border, 8px corners), and small text.
