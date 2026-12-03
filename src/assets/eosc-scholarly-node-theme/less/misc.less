@@ -1,0 +1,125 @@
+// Alerts, modals, lists, tables, tooltips, the close icon and the offcanvas bar, as on the Joomla site
+// (design/joomla-theme/theme.14.css). UIkit's variables cover most of it; the hooks add YOOtheme's fonts and borders.
+
+/** Alert */
+@alert-padding: 15px;
+@alert-padding-right: 29px;
+@alert-background: @surface-muted;
+@alert-color: @text-body;
+@alert-close-top: 20px;
+@alert-primary-background: #ddddeb;
+@alert-primary-color: @brand-indigo;
+@alert-success-background: #ccdfd3;
+@alert-success-color: @success;
+@alert-warning-background: #d7c6a7;
+@alert-warning-color: @warning;
+@alert-danger-background: #e2bdc3;
+@alert-danger-color: @danger;
+
+.hook-alert-close() { opacity: 0.4; }
+.hook-alert-close-hover() { opacity: 0.8; }
+
+.hook-alert-misc() {
+  .uk-alert h1, .uk-alert h2, .uk-alert h3, .uk-alert h4, .uk-alert h5, .uk-alert h6 { color: inherit; }
+
+  .uk-alert a:not([class]),
+  .uk-alert a:not([class]):hover {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+/** Modal */
+@modal-background: rgba(0, 0, 0, 0.6);
+@modal-header-padding-horizontal-s: 30px;
+@modal-header-padding-vertical-s: 15px;
+@modal-footer-padding-horizontal-s: 30px;
+@modal-footer-padding-vertical-s: 15px;
+@modal-header-background: @surface;
+@modal-footer-background: @surface;
+@modal-title-font-size: 36px;
+@modal-title-line-height: 1.3;
+
+// YOOtheme-only
+@modal-backdrop-filter: blur(5px);
+@modal-header-border-width: 2px;
+@modal-header-border: @border;
+
+.hook-modal() { backdrop-filter: @modal-backdrop-filter; }
+.hook-modal-header() { border-bottom: @modal-header-border-width solid @modal-header-border; }
+.hook-modal-footer() { border-top: @modal-header-border-width solid @modal-header-border; }
+
+.hook-modal-title() {
+  font-family: @font-heading;
+  font-weight: @global-primary-font-weight;
+}
+
+/** List */
+@list-primary-color: @brand-indigo;
+@list-secondary-color: @brand-teal;
+@list-divider-border-width: 2px;
+@list-divider-border: @border;
+@list-striped-background: @surface-muted;
+
+/** Table */
+@table-cell-padding-vertical: 16px;
+@table-cell-padding-horizontal: 12px;
+@table-header-cell-font-size: 14px;
+@table-header-cell-font-weight: 400;
+@table-header-cell-color: @text-emphasis;
+@table-caption-color: @text-muted;
+@table-row-active-background: @surface-muted;
+@table-divider-border: @border;
+@table-striped-row-background: @surface-muted;
+@table-hover-row-background: @surface-muted;
+
+.hook-table-header-cell() { text-transform: uppercase; }
+
+.hook-table-misc() {
+  .uk-table-divider > tr:first-child,
+  .uk-table-divider > :first-child > tr:first-child { border-bottom: 2px solid @brand-teal-light; }
+}
+
+/** Tooltip */
+// The Joomla theme writes light teal text on a white tooltip (1.2:1); UIkit's dark tooltip on the brand indigo is
+// used instead, with YOOtheme's radius, padding and size.
+@tooltip-margin: 15px;
+@tooltip-background: @brand-indigo;
+@tooltip-padding-vertical: 5px;
+@tooltip-padding-horizontal: 15px;
+@tooltip-border-radius: 20px;
+@tooltip-font-size: 12px;
+
+/** Close */
+@close-color: @text-muted;
+@close-hover-color: @brand-indigo;
+
+/** Offcanvas */
+@offcanvas-bar-width: 340px;
+@offcanvas-overlay-background: rgba(0, 0, 0, 0.08);
+@offcanvas-bar-width-s: 450px;
+@offcanvas-bar-padding-vertical-s: 30px;
+@offcanvas-bar-padding-horizontal-s: 30px;
+
+.hook-offcanvas-bar() { box-shadow: 0 15px 60px 0 rgba(122, 20, 239, 0.05); }
+.hook-offcanvas-overlay() { backdrop-filter: blur(5px); }
+
+/** Divider */
+@divider-icon-line-border-width: 2px;
+@divider-small-border-width: 2px;
+@divider-small-border: #d2d6e7;
+@divider-vertical-border-width: 2px;
+
+/** Accordion: UIkit's accordion theme, with YOOtheme's title */
+@accordion-default-item-margin-top: 40px;
+@accordion-default-title-font-size: 20px;
+@accordion-default-title-line-height: 1.7;
+@accordion-default-title-color: @text-emphasis;
+@accordion-default-title-hover-color: @brand-indigo;
+@accordion-default-icon-color: @text-emphasis;
+@accordion-default-content-margin-top: 25px;
+
+.hook-accordion-default-title() {
+  font-family: @font-heading;
+  font-weight: @global-primary-font-weight;
+}

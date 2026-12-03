@@ -1,71 +1,127 @@
 @import "color";
 
-/** Typography */
-@global-font-family: 'Nunito Sans Variable', sans-serif;
-@global-font-size: 16px;
-@global-line-height: 1.5 * @global-font-size;
-@global-xsmall-font-size: 12px;
-@global-small-font-size: 14px;
-@global-medium-font-size: 18px;
-@global-large-font-size: 20px;
-@global-xlarge-font-size: 34px;
+// Global and base variables, ported from design/joomla-theme/style.less (its "Global" and "Base" sections), with the
+// values YOOtheme derives itself read from design/joomla-theme/theme.14.css. YOOtheme-only names (UIkit does not
+// define them) keep their YOOtheme name so this file can be diffed against a newer style.less; hooks in heading.less
+// apply them. On a theme update, compare the two files section by section.
 
-/** Colors */
-@global-color: @grey-color;
-@global-emphasis-color: @eosc-text-color;
-@global-inverse-color: @light-color;
-@global-link-color: @primary-color;
-@global-muted-color: @eosc-text-muted-color;
-@global-meta-color: @placeholder-color;
-@global-link-hover-color: @primary-dark-color;
+/** Typography */
+@global-font-family: @font-body;
+@global-font-size: 18px;
+@global-line-height: 1.4;
+@global-2xlarge-font-size: 44px;
+@global-xlarge-font-size: 34px;
+@global-large-font-size: 24px;
+@global-medium-font-size: 20px;
+@global-small-font-size: 14px;
+@global-xsmall-font-size: 12px;
+
+// YOOtheme's font roles: primary for headings and accent text, tertiary for the lead paragraph.
+@global-primary-font-family: @font-heading;
+@global-primary-font-weight: 800;
+@global-secondary-font-family: @font-heading;
+@global-tertiary-font-family: @font-heading;
+@global-tertiary-font-weight: 300;
+
+/** Colours */
+@global-color: @text-body;
+@global-emphasis-color: @text-emphasis;
+@global-muted-color: @text-muted;
+@global-link-color: @link-blue;
+@global-link-hover-color: @accent-rose;
+@global-inverse-color: #fff;
 
 /** Backgrounds */
-@global-background: @default-color;
-@global-danger-background: @danger-color;
-@global-muted-background: @muted-color;
-@global-primary-background: @primary-color;
-@global-secondary-background: @secondary-color;
-@global-success-background: @success-color;
-@global-warning-background: @warning-color;
-// Reference uses flat brand colors throughout (no gradients); primary->primary-dark keeps this
-// close to flat while still giving `.hook-card-primary()`'s `background-image` a valid gradient.
-@global-primary-gradient: linear-gradient(51deg, @primary-color 0%, @primary-dark-color 100%);
+@global-background: @surface;
+@global-muted-background: @surface-muted;
+@global-primary-background: @brand-indigo;
+@global-secondary-background: @brand-teal-light;
+@global-success-background: @success;
+@global-warning-background: @warning;
+@global-danger-background: @danger;
+// YOOtheme's @internal-badge-gradient, also used for the primary button hover.
+@global-primary-gradient: linear-gradient(45deg, @brand-indigo, @brand-indigo-bright);
 
 /** Borders */
-@global-border: @eosc-border-color;
+@global-border-width: 1px;
+@global-border: @border;
 
-/* Shadows*/
-@global-small-box-shadow: -2px -2px 5px rgba(0, 0, 0, 0.02), 2px 2px 4px rgba(0, 0, 0, 0.08);
-@global-medium-box-shadow: -5px -5px 15px rgba(0, 0, 0, 0.02), 5px 5px 15px rgba(0, 0, 0, 0.08);
-@global-large-box-shadow: -15px -15px 20px rgba(0, 0, 0, 0.02), 15px 15px 20px rgba(0, 0, 0, 0.08);
-@global-xlarge-box-shadow: -20px -20px 25px rgba(0, 0, 0, 0.02), 20px 20px 25px rgba(0, 0, 0, 0.08);
+/** Shadows */
+@global-small-box-shadow: @shadow-small;
+@global-medium-box-shadow: @shadow-medium;
+@global-large-box-shadow: @shadow-large;
+@global-xlarge-box-shadow: @shadow-xlarge;
 
-/* Spacings */
-@global-small-gutter: 16px;
-@global-gutter: 32px;
-@global-medium-gutter: 40px;
-@global-large-gutter: 72px;
-
-@global-small-margin: 8px;
-@global-margin: 16px;
+/** Spacing: UIkit's own values, which the Joomla site keeps */
+@global-margin: 20px;
+@global-small-margin: 10px;
 @global-medium-margin: 40px;
-@global-large-margin: 72px;
-@global-xlarge-margin: 144px;
+@global-large-margin: 70px;
+@global-xlarge-margin: 140px;
+@global-gutter: 30px;
+@global-small-gutter: 15px;
+@global-medium-gutter: 40px;
+@global-large-gutter: 70px;
 
-/* Controls */
+/** Controls */
 @global-control-small-height: 30px;
-@global-control-height: 40px;
-@global-control-large-height: 50px;
+@global-control-height: 46px;
+@global-control-large-height: 55px;
+
+/** Base */
+@base-body-font-weight: 400;
+@base-link-hover-color: @accent-rose;
+@base-link-hover-text-decoration: underline;
+@base-code-color: @accent-blue;
+@base-em-color: @accent-blue;
+@base-heading-font-family: @font-heading;
+@base-heading-font-weight: 400;
+@base-h1-font-size: 38px;
+@base-h1-font-size-m: 44px;
+@base-h2-font-size-m: 34px;
+@base-h3-font-size: 28px;
+@base-h4-font-size: 22px;
+@base-h5-font-size: 18px;
+@base-h6-font-size: 14px;
+@base-hr-border-width: 2px;
+@base-selection-background: @brand-indigo;
+
+// YOOtheme-only (applied by heading.less)
+@base-h1-font-weight: @global-primary-font-weight;
+@base-h2-font-weight: @global-primary-font-weight;
+@base-h3-font-weight: @global-primary-font-weight;
+@base-h5-text-transform: none;
+@base-h6-font-family: @font-body;
+@base-h6-font-weight: 600;
+@base-h6-letter-spacing: 1.2px;
+@base-h6-text-transform: uppercase;
+@base-blockquote-border: @brand-teal-border;
+@base-blockquote-border-width: 4px;
+@base-blockquote-color: @brand-indigo;
+@base-blockquote-font-family: @font-heading;
+@base-blockquote-font-size: 24px;
+@base-blockquote-font-weight: 400;
+@base-blockquote-line-height: 1.5;
+@base-blockquote-margin-vertical: 40px;
+@base-blockquote-padding-left: 28px;
+@base-blockquote-padding-vertical: 4px;
+@base-blockquote-footer-color: @brand-teal;
+@base-blockquote-footer-font-family: @font-ui;
+@base-blockquote-footer-font-size: 14px;
+@base-blockquote-footer-font-style: normal;
+@base-blockquote-footer-font-weight: 700;
+@base-blockquote-footer-letter-spacing: 1px;
+@base-blockquote-footer-line-height: 1.4;
+@base-blockquote-footer-margin-top: 16px;
+@base-blockquote-footer-text-transform: uppercase;
+
+/** Container */
+@container-max-width: 1150px;
 
 /* Forms: UIkit's own value (round(10px * 0.6)), set here so src/styles/mixins.less can read it; importing UIkit's
    form.less there would also need its .svg-fill() mixin. */
 @form-multi-line-padding-vertical: 6px;
 
-/* Offcanvas: the mobile menu drawer is white like the header; UIkit's default is the secondary (pink) background
-   with light text, which leaves the menu links hard to read. */
+/* Offcanvas: the mobile menu drawer is white like the header, as on the Joomla site. */
 @offcanvas-bar-background: @global-background;
 @offcanvas-bar-color-mode: dark;
-
-/* Inverse */
-@inverse-global-medium-box-shadow: -5px -5px 15px rgba(255, 255, 255, 0.05), 5px 5px 15px rgba(0, 0, 0, 0.3);
-@inverse-global-large-box-shadow: -15px -15px 20px rgba(255, 255, 255, 0.05), 15px 15px 20px rgba(0, 0, 0, 0.3);

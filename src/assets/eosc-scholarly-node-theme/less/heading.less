@@ -1,4 +1,63 @@
-// Heading typography — from "EOSC Node Colors & UI Elements": Ubuntu for headings, weight 700.
-@base-heading-font-family: 'Ubuntu', sans-serif;
-@base-heading-font-weight: 700;
-@base-heading-color: @eosc-text-color;
+// Headings, blockquote and font roles, as on the Joomla site (design/joomla-theme). UIkit's base component has no
+// per-heading weight, letter-spacing or text-transform variables; YOOtheme adds them, and these hooks apply them.
+
+.hook-base-h1() { font-weight: @base-h1-font-weight; }
+.hook-base-h2() { font-weight: @base-h2-font-weight; }
+.hook-base-h3() { font-weight: @base-h3-font-weight; }
+.hook-base-h5() { text-transform: @base-h5-text-transform; }
+
+.hook-base-h6() {
+  font-family: @base-h6-font-family;
+  font-weight: @base-h6-font-weight;
+  text-transform: @base-h6-text-transform;
+  letter-spacing: @base-h6-letter-spacing;
+}
+
+.hook-base-blockquote() {
+  padding: @base-blockquote-padding-vertical 0 @base-blockquote-padding-vertical @base-blockquote-padding-left;
+  color: @base-blockquote-color;
+  font-family: @base-blockquote-font-family;
+  font-weight: @base-blockquote-font-weight;
+  border-left: @base-blockquote-border-width solid @base-blockquote-border;
+}
+
+.hook-base-blockquote-footer() {
+  color: @base-blockquote-footer-color;
+  font-family: @base-blockquote-footer-font-family;
+  font-weight: @base-blockquote-footer-font-weight;
+  text-transform: @base-blockquote-footer-text-transform;
+  letter-spacing: @base-blockquote-footer-letter-spacing;
+  font-style: @base-blockquote-footer-font-style;
+}
+
+// The large display headings share the heading weight.
+.hook-heading-small() { font-weight: @global-primary-font-weight; }
+.hook-heading-medium() { font-weight: @global-primary-font-weight; }
+.hook-heading-large() { font-weight: @global-primary-font-weight; }
+
+.hook-base-misc() {
+  // YOOtheme's @base-blockquote-footer-em-dash: false. UIkit's base.less writes the dash in a rule after the footer
+  // hook, so it is removed here, where the misc hook is output after it.
+  blockquote footer::before { content: none; }
+
+  // YOOtheme's font-role utilities; the footer column titles use .uk-font-primary. UIkit has no font-family classes.
+  .uk-font-default {
+    font-family: @font-ui;
+    font-weight: 400;
+  }
+
+  .uk-font-primary {
+    font-family: @global-primary-font-family;
+    font-weight: @global-primary-font-weight;
+  }
+
+  .uk-font-secondary {
+    font-family: @global-secondary-font-family;
+    font-weight: inherit;
+  }
+
+  .uk-font-tertiary {
+    font-family: @global-tertiary-font-family;
+    font-weight: @global-tertiary-font-weight;
+  }
+}

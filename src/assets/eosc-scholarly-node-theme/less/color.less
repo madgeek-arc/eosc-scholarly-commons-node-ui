@@ -1,36 +1,62 @@
-// EOSC Node theme tokens — from "EOSC Node Colors & UI Elements": primary leans 40% toward
-// OpenAIRE blue, secondary 40% toward OPERAS plum; every background is a tint/shade of those
-// two or a neutral grey. This is the palette that drives the UIkit theme overrides below.
-@eosc-primary-color: #1C84B0;
-@eosc-primary-dark-color: #0f4961;
-@eosc-primary-light-background: #edf5f9;
-@eosc-primary-light-border: #bbdae7;
+// Colour tokens of the Joomla site whose pages the app shows in iframes (innovation.openaire.eu, YOOtheme Pro).
+// The source is design/joomla-theme/style.less, YOOtheme's list of UIkit variable overrides, with
+// design/joomla-theme/theme.14.css as its compiled output; the colours that file derives rather than lists (the
+// darker button states, the alert backgrounds, the input border) are read from the compiled CSS.
 
-@eosc-secondary-color: #B84276;
-@eosc-secondary-dark-color: #652441;
-@eosc-secondary-light-background: #f9f0f4;
-@eosc-secondary-light-border: #eac6d6;
+// Brand
+@brand-indigo: #22207B;
+@brand-indigo-hover: #1B1966;
+@brand-indigo-active: #14134F;
+@brand-indigo-deep: #171553;
+@brand-indigo-bright: #2d2ba3;
+@brand-indigo-tint: #EAF0FC;
+@brand-indigo-tint-active: #D9E3F8;
+@brand-indigo-on-dark: #C9CDF0;
 
-@eosc-text-color: #1c2126;
-@eosc-text-muted-color: #7a828e;
+@brand-teal: #1F6B74;
+@brand-teal-hover: #185A62;
+@brand-teal-active: #124A50;
+@brand-teal-light: #E4F2F3;
+@brand-teal-lighter: #EFF7F8;
+@brand-teal-border: #3A8F9A;
 
-@eosc-background-default: #ffffff;
-@eosc-background-muted: #f5f6f6;
-@eosc-background-dark: #0b3243;
-@eosc-border-color: #d4d8dc;
+// Links and accents
+@link-blue: #1A56DB;
+@accent-rose: #B03A50;
+@accent-blue: #4687E6;
 
-@primary-color: @eosc-primary-color;
-@primary-dark-color: @eosc-primary-dark-color;
-@secondary-color: @eosc-secondary-color;
+// Text
+@text-emphasis: #1B1A3A;
+@text-body: #3B3E5A;
+@text-muted: #696E8E;
+@text-disabled: #8E93B0;
 
-@global-link-color:    @eosc-primary-color;
+// Surfaces and lines
+@surface: #ffffff;
+@surface-muted: #F5F6FB;
+@surface-focus: #eeeff8;
+@border: #E3E5F0;
+@border-input: #CFD2E5;
 
-@grey-color: @eosc-text-color;
-@placeholder-color: @eosc-text-muted-color;
-@muted-color: @eosc-background-muted;
-@light-color: @eosc-background-default;
-@default-color: @eosc-background-default;
-@ciel-color: @eosc-primary-light-background;
-@warning-color: #BD640D;
-@success-color: #107154;
-@danger-color: #BB121A;
+// States
+@danger: #9B1B30;
+@danger-hover: #7E1627;
+@danger-active: #66111F;
+@danger-tint: #FCEBEE;
+@success: #1D6B3A;
+@success-tint: #E8F5EC;
+@warning: #8A5A00;
+@warning-tint: #FFF6E0;
+
+// Shadows (YOOtheme's @global-*-box-shadow, tinted with the brand indigo)
+@shadow-small: 0 2px 8px 0 rgba(34, 32, 123, 0.08);
+@shadow-medium: 0 4px 16px 0 rgba(33, 32, 123, 0.1);
+@shadow-large: 0 12px 32px 0 rgba(0, 32, 123, 0.12);
+@shadow-xlarge: 0 24px 56px 0 rgba(34, 32, 123, 0.16);
+
+// Fonts. YOOtheme names the Google fonts 'Nunito' and 'Nunito Sans'; the app self-hosts the variable builds from
+// @fontsource-variable, which register as 'Nunito Variable' and 'Nunito Sans Variable'. Ubuntu has no 800 face, so
+// the weight 800 headings render with Ubuntu 700 here (the Joomla site loads only Ubuntu 400 and synthesises the bold).
+@font-body: 'Nunito Variable', 'Nunito', sans-serif;
+@font-ui: 'Nunito Sans Variable', 'Nunito Sans', sans-serif;
+@font-heading: 'Ubuntu', sans-serif;

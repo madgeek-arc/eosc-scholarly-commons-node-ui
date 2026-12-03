@@ -1,52 +1,48 @@
-@text-large-font-size-medium-max: @global-large-font-size - 2px;
-@text-xsmall-font-size: @global-xsmall-font-size;
-@text-xsmall-line-height: 1.5 * @global-xsmall-font-size;
-@text-small-line-height: 1.5 * @global-small-font-size;
-@text-large-line-height: 1.5 * @global-large-font-size;
+// Text and link utilities, as on the Joomla site (design/joomla-theme/style.less, "Text" and "Link"). The lead is
+// Ubuntu light, the meta line Nunito medium. UIkit's text component has no font-family or font-weight variables
+// for these; the hooks apply YOOtheme's.
 
-/* Meta */
-@text-meta-font-size: inherit;
-@text-meta-line-height: inherit;
-@text-meta-color: @global-meta-color;
+@text-lead-font-size: 24px;
+@text-lead-line-height: 1.4;
+@text-meta-font-size: 16px;
+@text-meta-line-height: 1.4;
+@text-meta-color: @text-muted;
+@text-small-font-size: 16px;
+@text-small-line-height: 1.5;
+@text-large-font-size: 22px;
+@text-large-line-height: 1.5;
+@text-muted-color: @text-muted;
+@text-secondary-color: @brand-teal;
+@text-background-color: @brand-teal;
 
-/* Background */
-@text-background-gradient: @global-primary-gradient;
-@text-background-color: @global-primary-background;
+@link-muted-hover-color: @accent-blue;
+@link-text-hover-color: @accent-blue;
 
-/* Light grey text*/
-@text-light-grey: @placeholder-color;
+// YOOtheme-only
+@text-lead-font-family: @global-tertiary-font-family;
+@text-lead-font-weight: @global-tertiary-font-weight;
+@text-meta-font-family: @font-body;
+@text-meta-font-weight: 500;
+@text-meta-link-color: @text-body;
+@text-meta-link-hover-color: @accent-rose;
+@text-background-gradient: linear-gradient(90deg, @brand-teal 0%, @link-blue 100%);
 
-/* Bold */
-@text-bold-weight: 600;
-
-.hook-text-background() {
-  background-image: @text-background-gradient;
+.hook-text-lead() {
+  font-family: @text-lead-font-family;
+  font-weight: @text-lead-font-weight;
 }
 
-.hook-text-misc() {
-  .uk-text-bold {
-    font-weight: @text-bold-weight;
-  }
+.hook-text-meta() {
+  font-family: @text-meta-font-family;
+  font-weight: @text-meta-font-weight;
+  text-transform: none;
 
-  .uk-text-xsmall {
-    font-size: @text-xsmall-font-size;
-    line-height: @text-xsmall-line-height;
-  }
+  > a { color: @text-meta-link-color; }
 
-  .uk-text-light-grey {
-    color: @text-light-grey;
-  }
-
-  .uk-text-transform-none {
-    text-transform: none !important;
-  }
-}
-
-@media only screen and (max-width: @breakpoint-medium-max) {
-  .uk-text-large {
-    font-size: @text-large-font-size-medium-max !important;
+  > a:hover {
+    color: @text-meta-link-hover-color;
+    text-decoration: none;
   }
 }
 
-
-
+.hook-text-background() { background-image: @text-background-gradient; }

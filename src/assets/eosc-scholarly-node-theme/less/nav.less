@@ -1,0 +1,295 @@
+// Navigation components (nav, navbar, subnav, pagination, breadcrumb, tab, dropdown), as on the Joomla site. Values
+// come from design/joomla-theme/theme.14.css, since style.less lists only the navbar's font; the rest is YOOtheme's
+// base style. Where UIkit has no variable (fonts, radii, the navbar's top line), a hook applies the compiled rule.
+
+// Line drawn along the top of the hovered or active navbar item, and under the active tab.
+@nav-line-gradient: linear-gradient(45deg, @brand-indigo, #50108b);
+@tab-line-gradient: linear-gradient(90deg, @brand-indigo, #50108b);
+
+/** Nav */
+@nav-sublist-item-padding-vertical: 4px;
+@nav-dividers-margin-top: 10px;
+@nav-default-font-size: 18px;
+@nav-default-line-height: 1.4;
+@nav-default-item-color: @text-body;
+@nav-default-item-hover-color: @text-emphasis;
+@nav-default-item-active-color: @text-emphasis;
+@nav-default-subtitle-font-size: 13px;
+@nav-default-header-color: @text-emphasis;
+@nav-default-divider-border: @border;
+@nav-default-sublist-font-size: 18px;
+@nav-default-sublist-line-height: 1.4;
+@nav-default-sublist-item-color: @text-body;
+@nav-default-sublist-item-hover-color: @text-emphasis;
+@nav-default-sublist-item-active-color: @text-emphasis;
+
+.hook-nav-default() { font-family: @font-heading; }
+
+/** Navbar */
+@navbar-background: @surface;
+@navbar-gap: 15px;
+@navbar-subtitle-font-size: 13px;
+@navbar-dropdown-margin: 10px;
+@navbar-dropdown-shift-margin: -15px;
+@navbar-dropdown-large-shift-margin: -40px;
+@navbar-nav-item-height: 100px;
+@navbar-nav-item-padding-horizontal: 15px;
+@navbar-nav-item-font-size: 15px;
+@navbar-nav-item-font-family: @font-ui;
+@navbar-nav-item-color: @text-body;
+@navbar-nav-item-hover-color: @text-emphasis;
+@navbar-nav-item-onclick-color: @text-emphasis;
+@navbar-nav-item-active-color: @text-emphasis;
+@navbar-item-padding-horizontal: 0;
+@navbar-item-color: @text-body;
+@navbar-toggle-color: @text-emphasis;
+@navbar-toggle-hover-color: @text-body;
+@navbar-dropdown-width: 250px;
+@navbar-dropdown-padding: 15px;
+@navbar-dropdown-background: @surface;
+@navbar-dropdown-color: @text-body;
+@navbar-dropdown-nav-item-color: @text-body;
+@navbar-dropdown-nav-item-hover-color: #fff;
+@navbar-dropdown-nav-item-active-color: @text-emphasis;
+
+// YOOtheme-only
+@navbar-nav-item-padding-horizontal-m: 20px;
+@navbar-gap-m: 20px;
+@navbar-nav-item-line-height: 3px;
+@navbar-dropdown-border-radius: 10px;
+@navbar-dropdown-box-shadow: @shadow-large;
+@navbar-dropdown-nav-font-size: 14px;
+@navbar-dropdown-nav-item-padding: 12px 20px;
+@navbar-dropdown-nav-item-border-radius: 5px;
+@navbar-dropdown-nav-item-hover-background: @brand-indigo;
+
+.hook-navbar-nav-item() {
+  position: relative;
+  z-index: 1;
+  transition: 0.3s ease-in-out;
+  transition-property: color, background-color, border-color, box-shadow;
+
+  &::before {
+    content: "";
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    background-image: @nav-line-gradient;
+    transition: 0.1s ease-in-out;
+    transition-property: height;
+  }
+}
+
+.hook-navbar-nav-item-hover() { &::before { height: @navbar-nav-item-line-height; } }
+.hook-navbar-nav-item-onclick() { &::before { height: @navbar-nav-item-line-height; } }
+.hook-navbar-nav-item-active() { &::before { height: @navbar-nav-item-line-height; } }
+
+.hook-navbar-dropdown() {
+  border-radius: @navbar-dropdown-border-radius;
+  box-shadow: @navbar-dropdown-box-shadow;
+}
+
+.hook-navbar-dropdown-nav() {
+  font-size: @navbar-dropdown-nav-font-size;
+  font-family: @font-heading;
+}
+
+.hook-navbar-dropdown-nav-item() {
+  padding: @navbar-dropdown-nav-item-padding;
+  border-radius: @navbar-dropdown-nav-item-border-radius;
+}
+
+.hook-navbar-dropdown-nav-item-hover() { background-color: @navbar-dropdown-nav-item-hover-background; }
+
+.hook-navbar-misc() {
+  @media (min-width: @breakpoint-medium) {
+    .uk-navbar-nav > li > a { padding: 0 @navbar-nav-item-padding-horizontal-m; }
+    .uk-navbar-left, .uk-navbar-right, [class*="uk-navbar-center"] { gap: @navbar-gap-m; }
+    .uk-navbar-center-left { right: ~"calc(100% + @{navbar-gap-m})"; }
+    .uk-navbar-center-right { left: ~"calc(100% + @{navbar-gap-m})"; }
+  }
+}
+
+/** Subnav */
+@subnav-margin-horizontal: 30px;
+@subnav-item-color: @text-body;
+@subnav-item-hover-color: @text-emphasis;
+@subnav-item-active-color: @text-emphasis;
+@subnav-item-disabled-color: @text-muted;
+@subnav-divider-border: @border-input;
+@subnav-pill-item-padding-vertical: 5px;
+@subnav-pill-item-padding-horizontal: 20px;
+@subnav-pill-item-color: @text-body;
+@subnav-pill-item-active-background: @brand-indigo;
+// The Joomla theme writes white text on the light teal hover (1.2:1); the brand indigo keeps it readable (11:1).
+@subnav-pill-item-hover-background: @brand-teal-light;
+@subnav-pill-item-hover-color: @brand-indigo;
+@subnav-pill-item-onclick-background: @brand-teal-light;
+@subnav-pill-item-onclick-color: @brand-indigo;
+
+.hook-subnav-item() {
+  font-size: @global-small-font-size;
+  font-family: @font-heading;
+}
+
+.hook-subnav-pill-item() { border-radius: 500px; }
+
+/** Pagination */
+@pagination-margin-horizontal: 15px;
+@pagination-item-padding-vertical: 5px;
+@pagination-item-padding-horizontal: 10px;
+@pagination-item-color: @text-body;
+// The Joomla theme writes light teal text on white on hover (1.2:1); the indigo on light teal of the pill hover is
+// used instead.
+@pagination-item-hover-color: @brand-indigo;
+@pagination-item-active-color: #fff;
+@pagination-item-disabled-color: @text-muted;
+
+// YOOtheme-only
+@pagination-item-height: 30px;
+@pagination-item-min-width: 30px;
+@pagination-item-hover-background: @brand-teal-light;
+@pagination-item-active-background: @brand-indigo;
+
+.hook-pagination-item() {
+  min-width: @pagination-item-min-width;
+  height: @pagination-item-height;
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: @global-small-font-size;
+  font-family: @font-heading;
+  border-radius: 500px;
+}
+
+.hook-pagination-item-hover() { background-color: @pagination-item-hover-background; }
+.hook-pagination-item-active() { background-color: @pagination-item-active-background; }
+
+/** Breadcrumb */
+@breadcrumb-item-font-size: 14px;
+@breadcrumb-item-color: @text-body;
+@breadcrumb-item-hover-color: @brand-indigo;
+@breadcrumb-item-hover-text-decoration: none;
+@breadcrumb-item-active-color: #454969;
+@breadcrumb-divider: "|";
+@breadcrumb-divider-margin-horizontal: 20px;
+@breadcrumb-divider-font-size: 14px;
+@breadcrumb-divider-color: #595e88;
+
+.hook-breadcrumb-item() { font-family: @font-heading; }
+
+/** Tab */
+@tab-margin-horizontal: 20px;
+@tab-item-padding-horizontal: 10px;
+@tab-item-padding-vertical: 5px;
+@tab-item-color: @text-body;
+@tab-item-hover-color: @text-emphasis;
+@tab-item-active-color: @text-emphasis;
+@tab-item-disabled-color: @text-muted;
+
+// YOOtheme-only
+@tab-border-width: 2px;
+@tab-border: @border;
+@tab-item-active-border: @brand-indigo;
+
+.hook-tab() {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: @tab-margin-horizontal;
+    right: 0;
+    border-bottom: @tab-border-width solid @tab-border;
+  }
+}
+
+.hook-tab-item() {
+  font-family: @font-heading;
+  border-width: 0;
+  border-bottom: @tab-border-width solid transparent;
+  transition: 0.1s ease-in-out;
+  transition-property: color, background-color, border-color, box-shadow;
+}
+
+.hook-tab-item-hover() { border-color: currentColor; }
+
+.hook-tab-item-active() {
+  border-color: @tab-item-active-border;
+  border-image: @tab-line-gradient 1;
+}
+
+.hook-tab-bottom() {
+  &::before {
+    top: 0;
+    bottom: auto;
+  }
+}
+
+.hook-tab-bottom-item() {
+  border-top: @tab-border-width solid transparent;
+  border-bottom: none;
+}
+
+.hook-tab-left() {
+  &::before {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    border-left: @tab-border-width solid @tab-border;
+    border-bottom: none;
+  }
+}
+
+.hook-tab-right() {
+  &::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    border-left: @tab-border-width solid @tab-border;
+    border-bottom: none;
+  }
+}
+
+.hook-tab-left-item() {
+  border-right: @tab-border-width solid transparent;
+  border-bottom: none;
+}
+
+.hook-tab-right-item() {
+  border-left: @tab-border-width solid transparent;
+  border-bottom: none;
+}
+
+/** Dropdown */
+@dropdown-padding: 35px;
+@dropdown-background: @surface;
+@dropdown-color: @text-body;
+@dropdown-nav-item-color: @text-muted;
+@dropdown-nav-item-hover-color: @text-emphasis;
+@dropdown-nav-header-color: @text-emphasis;
+@dropdown-nav-divider-border-width: 2px;
+@dropdown-nav-divider-border: @border;
+@dropdown-nav-sublist-item-color: @text-muted;
+@dropdown-nav-sublist-item-hover-color: @text-emphasis;
+@dropdown-nav-subtitle-font-size: 13px;
+
+// YOOtheme-only
+@dropdown-border-radius: 10px;
+@dropdown-box-shadow: @shadow-medium;
+
+.hook-dropdown() {
+  border-radius: @dropdown-border-radius;
+  box-shadow: @dropdown-box-shadow;
+}
+
+.hook-dropdown-nav() {
+  font-size: @global-font-size;
+  font-family: @font-heading;
+}
