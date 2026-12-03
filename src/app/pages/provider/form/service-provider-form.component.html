@@ -7,12 +7,12 @@
           <h5 class="uk-width-1-1 uk-margin-top uk-margin-bottom">OpenAIRE provider</h5>
         </div>
 
-        <div class="titleAndActionsBar uk-margin-top">
+        <div class="titleAndActionsBar uk-margin-top uk-flex uk-flex-between uk-flex-middle uk-padding-small uk-border-rounded uk-background-primary uk-light">
           <div class="">
             <div class="pageTitle">
               {{disable ? ' ' : edit ? ' Update' : ' Add New'}} {{serviceORresource}} Provider {{disable ? 'Info' : ''}}
             </div>
-            <div class="providerName uk-margin-small-top">
+            <div class="providerName uk-margin-small-top uk-text-emphasis">
               <strong>{{providerName()!='' ? providerName() : 'Provider Name'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
             </div>
           </div>

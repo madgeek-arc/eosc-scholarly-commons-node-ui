@@ -1,13 +1,5 @@
-@import (reference) '../../../styles/mixins';
-
 // UIkit override attempted: uk-height-viewport, which sets the height from JavaScript against the window; the form page keeps a plain
 // 90vh minimum.
 .forms-page {
   min-height: 90vh;
-}
-
-// The title band of catalogue-ui's chapter component, which is hands-off and draws it from a theme this app does not
-// load; ::ng-deep reaches it from this page only. The shared mixin carries the "UIkit override attempted" note.
-:host ::ng-deep .titleAndActionsBar {
-  .form-title-bar();
 }

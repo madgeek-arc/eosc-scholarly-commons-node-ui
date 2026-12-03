@@ -100,6 +100,11 @@
 .hook-button-secondary-hover() { border-color: @button-secondary-hover-border; }
 .hook-button-secondary-active() { border-color: @button-secondary-active-border; }
 
+// On a dark background (.uk-light) UIkit turns the secondary button white; its border follows, or it keeps the teal.
+.hook-inverse-button-secondary() { border-color: @inverse-button-secondary-background; }
+.hook-inverse-button-secondary-hover() { border-color: @inverse-button-secondary-hover-background; }
+.hook-inverse-button-secondary-active() { border-color: @inverse-button-secondary-active-background; }
+
 .hook-button-danger() { border: @button-border-width solid @button-danger-border; }
 .hook-button-danger-hover() { border-color: @button-danger-hover-border; }
 .hook-button-danger-active() { border-color: @button-danger-active-border; }
