@@ -62,7 +62,9 @@ export default defineConfig([
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/prefer-ngsrc': 'warn',
       '@angular-eslint/template/prefer-class-binding': 'warn',
-      '@angular-eslint/template/no-inline-styles': 'warn',
+      // A [style.x] binding is how CLAUDE.md asks for a computed style (such as the iframe's measured height);
+      // only static style="" attributes are flagged.
+      '@angular-eslint/template/no-inline-styles': ['warn', {allowBindToStyle: true}],
     },
   },
 
@@ -108,7 +110,7 @@ export default defineConfig([
     rules: {
       '@angular-eslint/template/prefer-ngsrc': 'error',
       '@angular-eslint/template/prefer-class-binding': 'error',
-      '@angular-eslint/template/no-inline-styles': 'error',
+      '@angular-eslint/template/no-inline-styles': ['error', {allowBindToStyle: true}],
     },
   },
 
