@@ -89,9 +89,9 @@ describe('ScServiceDetailComponent', () => {
   it('lists the facts that have a value in "At a glance", and leaves out the empty ones', async () => {
     await open('/discover/service/svc-1');
 
-    const facts = [...root().querySelectorAll('.sc-facts__row')].map((row) => [
-      row.querySelector('.sc-facts__label')?.textContent?.trim(),
-      row.querySelector('.sc-facts__value')?.textContent?.trim(),
+    const facts = [...root().querySelectorAll('dl > div')].map((row) => [
+      row.querySelector('dt')?.textContent?.trim(),
+      row.querySelector('dd')?.textContent?.trim(),
     ]);
     expect(facts).toEqual([
       ['Provider', 'Acme Research'],
