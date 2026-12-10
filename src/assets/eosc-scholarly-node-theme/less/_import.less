@@ -1,22 +1,20 @@
-// Import UIKit core
+// The app's UIkit theme: UIkit's LESS source with the variables and hooks of the Joomla site whose pages the app
+// shows in iframes (design/joomla-theme). Variables are evaluated lazily, so the files below override UIkit's.
+
+// UIkit core
 @import "uikit/src/less/uikit";
 
-// Base
+// Tokens and base
 @import "variables";
-
-// Elements
 @import "heading";
+
+// Components
 @import "button";
-
-// Layout
-@import "section";
 @import "card";
-
-// Common
 @import "label";
-
-// JavaScript
-@import "accordion";
-
-// Utilities
+@import "section";
 @import "text";
+@import "nav";
+@import "form";
+@import "accordion";
+@import "misc";

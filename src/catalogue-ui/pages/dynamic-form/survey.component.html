@@ -36,7 +36,7 @@
 
 <!--Chapter Selection-->
 @if (model && ready) {
-  <div [class.uk-display-none]="model.sections.length === 1 || !model.sections[0].subSections">
+  <div [class.uk-hidden]="model.sections.length === 1 || !model.sections[0].subSections">
     <ul class="chapter-tabs uk-tab" uk-tab="connect: #top-navigation-tabs; animation: uk-animation-fade">
       @for (section of model.sections; track section) {
         <li class="">

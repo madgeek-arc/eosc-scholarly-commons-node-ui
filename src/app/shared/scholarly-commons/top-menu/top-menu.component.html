@@ -1,97 +1,113 @@
-<header class="uk-navbar-container sc-top-menu">
-  <div class="uk-container uk-container-expand sc-top-menu__bar">
-    <a routerLink="/home" class="sc-top-menu__logo-link">
-      <img
-        ngSrc="assets/images/scholarly-commons-logo.svg"
-        alt="EOSC Node Scholarly Commons"
-        width="447"
-        height="50"
-        priority
-        class="uk-responsive-width sc-top-menu__logo"
-      />
-    </a>
-    <!-- The eight links and the Login button need about 1330px next to the logo, so the menu becomes a drawer below
-         1340px (the switch is in the LESS file: UIkit's @l is 1200px). -->
-    <nav class="sc-top-menu__desktop uk-flex uk-flex-middle uk-flex-wrap uk-margin-auto-left sc-top-menu__nav" aria-label="Main">
-      @for (link of links; track link.path) {
-        <a [routerLink]="link.path" routerLinkActive="sc-top-menu__link--active"
-           [routerLinkActiveOptions]="{ exact: false }" class="sc-top-menu__link">
-          {{ link.label }}
+<!-- Laid out like the Joomla site's header (design/joomla-theme): a white navbar with the logo on the left and the
+     pages on the right, a line along the top of the current page's item, and a drawer from the right on small screens.
+     The Joomla header sits in uk-container (1150px); ours has eight links and the account, so it takes the large one.
+     uk-navbar-sticky gives it the Joomla header's shadow; there uk-sticky adds the class once the header sticks, here
+     the header sticks with CSS (see the LESS file) and always carries it. -->
+<header #header class="uk-navbar-container uk-navbar-sticky sc-top-menu">
+  <div class="uk-container uk-container-large">
+    <div class="uk-navbar">
+      <div class="uk-navbar-left uk-margin-right">
+        <a routerLink="/home" class="uk-logo uk-navbar-item sc-top-menu__logo-link" aria-label="Back to home">
+          <img
+            ngSrc="assets/images/scholarly-commons-logo.svg"
+            alt="EOSC Node Scholarly Commons"
+            width="447"
+            height="50"
+            priority
+            class="uk-responsive-width sc-top-menu__logo"
+          />
         </a>
-      }
-    </nav>
-    <!-- While the user-info call is pending neither branch renders, so "Login" does not flash for a signed-in user. -->
-    <div class="sc-top-menu__desktop uk-flex-none sc-top-menu__account">
-      @if (session.user(); as user) {
-        <!-- The button shows only the avatar, so the name is its label and tooltip. -->
-        <button type="button" class="uk-button uk-button-text sc-top-menu__account-trigger"
-                [attr.aria-label]="session.displayName()" [attr.title]="session.displayName()">
-          @if (session.initials(); as initials) {
-            <span class="uk-border-circle uk-text-bold sc-top-menu__avatar" aria-hidden="true">{{ initials }}</span>
-          } @else {
-            <span uk-icon="icon: user"></span>
-          }
-        </button>
-        <div class="uk-width-medium uk-background-default uk-box-shadow-medium uk-border-rounded"
-             uk-dropdown="mode: click; pos: bottom-right; offset: 8">
-          <div class="uk-grid-small uk-flex-middle uk-flex-nowrap" uk-grid>
-            <div class="uk-width-auto">
+      </div>
+
+      <div class="uk-navbar-right uk-flex-none">
+        <!-- The eight links and the account need more room than UIkit's @l (1200px) gives next to the logo, so the
+             menu becomes a drawer below the breakpoint set in the LESS file. -->
+        <nav class="sc-top-menu__desktop sc-top-menu__nav" aria-label="Main">
+          <ul class="uk-navbar-nav">
+            @for (link of links; track link.path) {
+              <li routerLinkActive="uk-active" [routerLinkActiveOptions]="{ exact: false }">
+                <a [routerLink]="link.path">{{ link.label }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <!-- While the user-info call is pending neither branch renders, so "Login" does not flash for a signed-in user. -->
+        <div class="uk-navbar-item sc-top-menu__desktop sc-top-menu__account">
+          @if (session.user(); as user) {
+            <!-- The button shows only the avatar, so the name is its label and tooltip. -->
+            <button type="button" class="uk-button uk-button-link sc-top-menu__account-trigger"
+                    [attr.aria-label]="session.displayName()" [attr.title]="session.displayName()">
               @if (session.initials(); as initials) {
                 <span class="uk-border-circle uk-text-bold sc-top-menu__avatar" aria-hidden="true">{{ initials }}</span>
               } @else {
-                <span uk-icon="icon: user; ratio: 1.5"></span>
+                <span uk-icon="icon: user"></span>
               }
+            </button>
+            <div class="uk-width-medium uk-padding-small" uk-dropdown="mode: click; pos: bottom-right">
+              <div class="uk-grid-small uk-flex-middle uk-flex-nowrap" uk-grid>
+                <div class="uk-width-auto">
+                  @if (session.initials(); as initials) {
+                    <span class="uk-border-circle uk-text-bold sc-top-menu__avatar" aria-hidden="true">{{ initials }}</span>
+                  } @else {
+                    <span uk-icon="icon: user; ratio: 1.5"></span>
+                  }
+                </div>
+                <div class="uk-width-expand">
+                  <div class="uk-text-bold uk-text-emphasis uk-text-truncate sc-top-menu__account-name">{{ session.displayName() }}</div>
+                  @if (user.email) {
+                    <div class="uk-text-meta uk-text-truncate sc-top-menu__account-email" [attr.title]="user.email">{{ user.email }}</div>
+                  }
+                </div>
+              </div>
+              <hr class="uk-margin-small">
+              <ul class="uk-nav uk-dropdown-nav">
+                @for (provider of myProviders(); track provider.id) {
+                  <li>
+                    <a [routerLink]="['/provider', provider.id, 'dashboard', 'home']" class="uk-flex uk-flex-middle">
+                      <span uk-icon="icon: users" class="uk-margin-small-right"></span>{{ provider.name }}
+                    </a>
+                  </li>
+                }
+                <!-- One divider between the groups: providers, Admin pages, Logout. -->
+                @if (myProviders().length && isAdmin()) {
+                  <li class="uk-nav-divider"></li>
+                }
+                @if (isAdmin()) {
+                  <li>
+                    <a routerLink="/admin" class="uk-flex uk-flex-middle">
+                      <span uk-icon="icon: cog" class="uk-margin-small-right"></span>Admin pages
+                    </a>
+                  </li>
+                }
+                @if (myProviders().length || isAdmin()) {
+                  <li class="uk-nav-divider"></li>
+                }
+                <li>
+                  <a [href]="logoutUrl()" class="uk-flex uk-flex-middle">
+                    <span uk-icon="icon: sign-out" class="uk-margin-small-right"></span>Logout
+                  </a>
+                </li>
+              </ul>
             </div>
-            <div class="uk-width-expand">
-              <div class="uk-text-bold uk-text-truncate sc-top-menu__account-name">{{ session.displayName() }}</div>
-              @if (user.email) {
-                <div class="uk-text-meta uk-text-truncate sc-top-menu__account-email" [attr.title]="user.email">{{ user.email }}</div>
-              }
-            </div>
-          </div>
-          <hr class="uk-margin-small">
-          <ul class="uk-nav uk-dropdown-nav">
-            @for (provider of myProviders(); track provider.id) {
-              <li>
-                <a [routerLink]="['/provider', provider.id, 'dashboard', 'home']" class="uk-flex uk-flex-middle">
-                  <span uk-icon="icon: users" class="uk-margin-small-right"></span>{{ provider.name }}
-                </a>
-              </li>
-            }
-            <!-- One divider between the groups: providers, Admin pages, Logout. -->
-            @if (myProviders().length && isAdmin()) {
-              <li class="uk-nav-divider"></li>
-            }
-            @if (isAdmin()) {
-              <li>
-                <a routerLink="/admin" class="uk-flex uk-flex-middle">
-                  <span uk-icon="icon: cog" class="uk-margin-small-right"></span>Admin pages
-                </a>
-              </li>
-            }
-            @if (myProviders().length || isAdmin()) {
-              <li class="uk-nav-divider"></li>
-            }
-            <li>
-              <a [href]="logoutUrl()" class="uk-flex uk-flex-middle">
-                <span uk-icon="icon: sign-out" class="uk-margin-small-right"></span>Logout
-              </a>
-            </li>
-          </ul>
+          } @else if (!session.isLoading()) {
+            <button type="button" class="uk-button uk-button-primary uk-button-small sc-top-menu__login" (click)="session.login()">Login</button>
+          }
         </div>
-      } @else if (!session.isLoading()) {
-        <button type="button" class="uk-button uk-button-small sc-top-menu__login" (click)="session.login()">Login</button>
-      }
-    </div>
 
-    <button type="button" class="uk-icon-button sc-top-menu__mobile sc-top-menu__toggle" uk-icon="icon: menu; ratio: 1.2"
-            uk-toggle="target: #sc-menu-offcanvas" aria-label="Open menu">
-    </button>
+        <!-- A link, as on the Joomla site: UIkit styles uk-navbar-toggle for <a> and leaves a <button>'s border and
+             background in place. role="button" since it opens the drawer rather than going anywhere. -->
+        <a href="#sc-menu-offcanvas" class="uk-navbar-toggle sc-top-menu__mobile sc-top-menu__toggle" role="button"
+           uk-toggle aria-controls="sc-menu-offcanvas" aria-label="Open menu">
+          <span uk-navbar-toggle-icon></span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <div id="sc-menu-offcanvas" class="sc-top-menu__drawer" uk-offcanvas="overlay: true; flip: true">
-    <div class="uk-offcanvas-bar">
-      <button type="button" class="uk-offcanvas-close" uk-close aria-label="Close menu"></button>
+    <div class="uk-offcanvas-bar uk-flex uk-flex-column">
+      <button type="button" class="uk-offcanvas-close uk-close-large" uk-close aria-label="Close menu"></button>
       <nav aria-label="Main">
         <ul class="uk-nav uk-nav-default">
           @for (link of links; track link.path) {
@@ -101,13 +117,13 @@
           }
         </ul>
       </nav>
-      <nav aria-label="Account">
+      <nav aria-label="Account" class="uk-margin-top">
         <ul class="uk-nav uk-nav-default">
-          <li class="uk-nav-divider"></li>
           @if (session.user(); as user) {
+            <li class="uk-nav-divider"></li>
             <li class="uk-nav-header">{{ session.displayName() }}</li>
             @if (user.email) {
-              <li class="uk-text-meta uk-margin-small-left">{{ user.email }}</li>
+              <li class="uk-text-meta">{{ user.email }}</li>
             }
             @for (provider of myProviders(); track provider.id) {
               <li><a [routerLink]="['/provider', provider.id, 'dashboard', 'home']" (click)="closeMenu()">{{ provider.name }}</a></li>
@@ -120,7 +136,7 @@
             }
             <li><a [href]="logoutUrl()">Logout</a></li>
           } @else if (!session.isLoading()) {
-            <li><button type="button" class="uk-button uk-button-small sc-top-menu__login" (click)="session.login()">Login</button></li>
+            <li><button type="button" class="uk-button uk-button-primary uk-button-small sc-top-menu__login" (click)="session.login()">Login</button></li>
           }
         </ul>
       </nav>

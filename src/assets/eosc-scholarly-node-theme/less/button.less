@@ -1,27 +1,125 @@
-// Buttons — from "EOSC Node Colors & UI Elements": pill-shaped, bold, three modifiers.
-// `.uk-button-primary` / `.uk-button-secondary` already pick up @global-primary-background /
-// @global-secondary-background from variables.less; `.uk-button-default` is repurposed as the
-// "Outline button" (transparent fill, primary border, primary-dark text) shown in the reference —
-// UIkit ships no separate "outline" button modifier, and this is exactly the slot it's for.
-@button-primary-hover-background:      @eosc-primary-dark-color;
-@button-primary-active-background:     @eosc-primary-dark-color;
+// Buttons, as on the Joomla site (design/joomla-theme/style.less, "Button"): Nunito Sans bold pills with a 2px
+// border in the fill colour, and an underlined text button. UIkit's button component has no border, font-family,
+// font-weight or radius variables; YOOtheme adds them, and the hooks below apply them under the YOOtheme names.
 
-@button-secondary-hover-background:    @eosc-secondary-dark-color;
-@button-secondary-active-background:   @eosc-secondary-dark-color;
+@button-font-size: 17px;
+@button-line-height: 44px;
+@button-padding-horizontal: 26px;
+@button-small-font-size: 15px;
+@button-small-line-height: 32px;
+@button-small-padding-horizontal: 18px;
+@button-large-font-size: 19px;
+@button-large-line-height: 54px;
+@button-large-padding-horizontal: 34px;
 
-@button-default-background:            transparent;
-@button-default-color:                 @eosc-primary-dark-color;
-@button-default-hover-background:      @eosc-primary-light-background;
-@button-default-hover-color:           @eosc-primary-dark-color;
-@button-default-active-background:     @eosc-primary-light-background;
-@button-default-active-color:          @eosc-primary-dark-color;
+@button-default-background: transparent;
+@button-default-color: @brand-indigo;
+@button-default-hover-background: @brand-indigo-tint;
+@button-default-hover-color: @brand-indigo;
+@button-default-active-background: @brand-indigo-tint-active;
+@button-default-active-color: @brand-indigo;
+
+@button-primary-background: @brand-indigo;
+@button-primary-color: #fff;
+@button-primary-hover-background: @brand-indigo-hover;
+@button-primary-hover-color: #fff;
+@button-primary-active-background: @brand-indigo-active;
+@button-primary-active-color: #fff;
+
+@button-secondary-background: @brand-teal;
+@button-secondary-color: #fff;
+@button-secondary-hover-background: @brand-teal-hover;
+@button-secondary-hover-color: #fff;
+@button-secondary-active-background: @brand-teal-active;
+@button-secondary-active-color: #fff;
+
+@button-danger-background: @danger;
+@button-danger-hover-background: @danger-hover;
+@button-danger-active-background: @danger-active;
+
+@button-disabled-background: @surface-muted;
+@button-disabled-color: @text-disabled;
+
+@button-text-line-height: 1.5;
+@button-text-color: @link-blue;
+@button-text-hover-color: @accent-rose;
+@button-text-disabled-color: @text-disabled;
+
+@button-link-line-height: 1.5;
+@button-link-color: @link-blue;
+@button-link-hover-color: @accent-rose;
+@button-link-hover-text-decoration: none;
+@button-link-disabled-color: @text-disabled;
+
+// YOOtheme-only
+@button-font-family: @font-ui;
+@button-font-weight: 700;
+@button-letter-spacing: 0;
+@button-border-width: 2px;
+@button-border-radius: 500px;
+@button-default-border: @brand-indigo;
+@button-default-hover-border: @brand-indigo;
+@button-default-active-border: @brand-indigo-deep;
+@button-primary-border: @brand-indigo;
+@button-primary-hover-border: @brand-indigo-hover;
+@button-primary-hover-gradient: @global-primary-gradient;
+@button-primary-active-border: @brand-indigo-active;
+@button-secondary-border: @brand-teal;
+@button-secondary-hover-border: @brand-teal-hover;
+@button-secondary-active-border: @brand-teal-active;
+@button-danger-border: @danger;
+@button-danger-hover-border: @danger-hover;
+@button-danger-active-border: @danger-active;
+@button-disabled-border: @surface-muted;
+@button-text-border: @link-blue;
+@button-text-hover-border: @accent-rose;
 
 .hook-button() {
-  border-radius: 999px;
-  font-weight: 700;
-  border: 2px solid transparent;
+  font-family: @button-font-family;
+  font-weight: @button-font-weight;
+  text-transform: none;
+  letter-spacing: @button-letter-spacing;
+  border-radius: @button-border-radius;
 }
 
-.hook-button-default() {
-  border-color: @eosc-primary-color;
+.hook-button-default() { border: @button-border-width solid @button-default-border; }
+.hook-button-default-hover() { border-color: @button-default-hover-border; }
+.hook-button-default-active() { border-color: @button-default-active-border; }
+
+.hook-button-primary() { border: @button-border-width solid @button-primary-border; }
+.hook-button-primary-hover() {
+  border-color: @button-primary-hover-border;
+  background-image: @button-primary-hover-gradient;
 }
+.hook-button-primary-active() {
+  border-color: @button-primary-active-border;
+  background-image: none;
+}
+
+.hook-button-secondary() { border: @button-border-width solid @button-secondary-border; }
+.hook-button-secondary-hover() { border-color: @button-secondary-hover-border; }
+.hook-button-secondary-active() { border-color: @button-secondary-active-border; }
+
+// On a dark background (.uk-light) UIkit turns the secondary button white; its border follows, or it keeps the teal.
+.hook-inverse-button-secondary() { border-color: @inverse-button-secondary-background; }
+.hook-inverse-button-secondary-hover() { border-color: @inverse-button-secondary-hover-background; }
+.hook-inverse-button-secondary-active() { border-color: @inverse-button-secondary-active-background; }
+
+.hook-button-danger() { border: @button-border-width solid @button-danger-border; }
+.hook-button-danger-hover() { border-color: @button-danger-hover-border; }
+.hook-button-danger-active() { border-color: @button-danger-active-border; }
+
+.hook-button-disabled() {
+  border: @button-border-width solid @button-disabled-border;
+  background-image: none;
+  box-shadow: none;
+}
+
+// YOOtheme's @button-text-mode: border-bottom
+.hook-button-text() {
+  border-bottom: @button-border-width solid @button-text-border;
+  border-radius: 0;
+}
+.hook-button-text-hover() { border-bottom-color: @button-text-hover-border; }
+
+.hook-button-link() { border-radius: 0; }

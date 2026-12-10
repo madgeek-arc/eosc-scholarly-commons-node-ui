@@ -31,12 +31,12 @@
                 @for (resource of resourceBundles; track resource; let i = $index) {
 
                   @if (i < 5) {
-                    <div class="resource-list">
-                      <div class="resource-info name-overflow">{{ getPayload(resource).name }}</div>
-                      <div class="resource-info resource-date">
+                    <div class="resource-list uk-flex uk-flex-middle">
+                      <div class="resource-info name-overflow uk-width-1-3 uk-text-truncate">{{ getPayload(resource).name }}</div>
+                      <div class="resource-info resource-date uk-width-1-3">
                         {{ resource.latestUpdateInfo.date | date: 'dd MMM yyyy' }}
                       </div>
-                      <div class="resource-info status-column">
+                      <div class="resource-info status-column uk-width-1-3 uk-flex uk-flex-right">
                         @if (resource?.active === false) {
                           <div class="inactive">
                             <div class="uk-label uk-margin-small-right">Inactive</div>
@@ -70,12 +70,12 @@
                 @for (resource of approvedResourceBundles; track resource; let i = $index) {
 
                   @if (i < 5) {
-                    <div class="resource-list">
-                      <div class="resource-info name-overflow">{{ getPayload(resource).name }}</div>
-                      <div class="resource-info resource-date">
+                    <div class="resource-list uk-flex uk-flex-middle">
+                      <div class="resource-info name-overflow uk-width-1-3 uk-text-truncate">{{ getPayload(resource).name }}</div>
+                      <div class="resource-info resource-date uk-width-1-3">
                         {{ resource.latestUpdateInfo.date | date: 'dd MMM yyyy' }}
                       </div>
-                      <div class="resource-info status-column">
+                      <div class="resource-info status-column uk-width-1-3 uk-flex uk-flex-right">
                         @if (resource?.active === false) {
                           <div class="inactive">
                             <div class="uk-label uk-margin-small-right">Inactive</div>
@@ -97,12 +97,12 @@
                 @for (resource of pendingResourceBundles; track resource; let i = $index) {
 
                   @if (i < 5) {
-                    <div class="resource-list">
-                      <div class="resource-info name-overflow">{{ getPayload(resource).name }}</div>
-                      <div class="resource-info resource-date">
+                    <div class="resource-list uk-flex uk-flex-middle">
+                      <div class="resource-info name-overflow uk-width-1-3 uk-text-truncate">{{ getPayload(resource).name }}</div>
+                      <div class="resource-info resource-date uk-width-1-3">
                         {{ resource.latestUpdateInfo.date | date: 'dd MMM yyyy' }}
                       </div>
-                      <div class="resource-info status-column">
+                      <div class="resource-info status-column uk-width-1-3 uk-flex uk-flex-right">
                         @if (resource?.active === false) {
                           <div class="inactive">
                             <div class="uk-label uk-margin-small-right">Inactive</div>
@@ -124,12 +124,12 @@
                 @for (resource of rejectedResourceBundles; track resource; let i = $index) {
 
                   @if (i < 5) {
-                    <div class="resource-list">
-                      <div class="resource-info name-overflow">{{ getPayload(resource).name }}</div>
-                      <div class="resource-info resource-date">
+                    <div class="resource-list uk-flex uk-flex-middle">
+                      <div class="resource-info name-overflow uk-width-1-3 uk-text-truncate">{{ getPayload(resource).name }}</div>
+                      <div class="resource-info resource-date uk-width-1-3">
                         {{ resource.latestUpdateInfo.date | date: 'dd MMM yyyy' }}
                       </div>
-                      <div class="resource-info status-column">
+                      <div class="resource-info status-column uk-width-1-3 uk-flex uk-flex-right">
                         @if (resource?.active === false) {
                           <div class="inactive">
                             <div class="uk-label uk-margin-small-right">Inactive</div>

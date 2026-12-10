@@ -1,0 +1,68 @@
+// Form controls and the search box, as on the Joomla site (design/joomla-theme/theme.14.css; style.less lists only
+// the focus background). Single-line controls are white with a bottom rule; textareas and multi-line selects are
+// boxed. UIkit's form component has no border variables; the hooks apply YOOtheme's.
+
+@form-height: 46px;
+@form-line-height: 44px;
+@form-large-height: 54px;
+@form-padding-horizontal: 10px;
+@form-background: @surface;
+@form-color: @text-body;
+@form-focus-background: @surface-focus;
+@form-focus-color: @text-body;
+@form-disabled-background: @surface-muted;
+@form-disabled-color: @text-muted;
+@form-placeholder-color: @text-muted;
+@form-danger-color: @danger;
+@form-success-color: @success;
+@form-small-font-size: 14px;
+@form-large-font-size: 20px;
+@form-radio-background: #e3e6f4;
+@form-radio-focus-background: #d1d5ec;
+@form-radio-checked-background: @brand-indigo;
+@form-radio-checked-focus-background: @brand-indigo-deep;
+@form-radio-disabled-background: @surface-muted;
+
+// YOOtheme-only. Darker than the Joomla theme's #CFD2E5 so fields and checkboxes stand out (see @border-control).
+@form-border: @border-control;
+@form-label-font-size: 18px;
+@form-label-color: @text-emphasis;
+
+.hook-form() { transition-property: color, background-color, border-color, box-shadow; }
+.hook-form-single-line() { border-bottom: 1px solid @form-border; }
+.hook-form-multi-line() { border: 1px solid @form-border; }
+.hook-form-focus() { border-color: transparent !important; }
+.hook-form-disabled() { border-color: transparent !important; }
+.hook-form-danger() { border-color: @form-danger-color !important; }
+.hook-form-success() { border-color: @form-success-color !important; }
+
+// The Joomla checkbox is a borderless #e3e6f4 square (1.2:1 on white); the field border gives it a visible edge,
+// which takes the fill's colour once it is checked.
+.hook-form-radio() { border: 1px solid @form-border; }
+.hook-form-radio-checked() { border-color: @form-radio-checked-background; }
+.hook-form-radio-checked-focus() { border-color: @form-radio-checked-focus-background; }
+.hook-form-radio-disabled() { border-color: transparent; }
+
+.hook-form-misc() {
+  .uk-form-danger:focus { background-color: fade(@danger, 5%); }
+  .uk-form-success:focus { background-color: fade(@success, 5%); }
+}
+
+.hook-form-label() {
+  font-size: @form-label-font-size;
+  color: @form-label-color;
+  font-family: @font-heading;
+}
+
+// The Joomla theme also writes the search placeholder in the body colour; the muted colour keeps it readable as a
+// placeholder (5.1:1) and tells it apart from typed text.
+@search-color: @text-emphasis;
+@search-icon-color: @text-body;
+@search-default-width: 240px;
+@search-default-height: 46px;
+@search-default-padding-horizontal: 10px;
+@search-default-background: @surface;
+@search-default-focus-background: @surface-focus;
+
+.hook-search-default-input() { border-bottom: 1px solid @form-border; }
+.hook-search-default-input-focus() { border-bottom-color: transparent; }

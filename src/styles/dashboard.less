@@ -14,10 +14,10 @@
 //
 
 @dashboard-sidebar-width: 320px;
-// The header (.sc-top-menu) is sticky at the top, 83px tall at every width: a 50px logo, 16px padding above and
-// below, and a 1px border. Unlike resource-catalogue-ui-openaire's fixed header it stays in the page's flow, so
-// only the fixed side menu starts below it, and the content needs no top margin.
-@dashboard-header-height: 83px;
+// The header (.sc-top-menu) is sticky at the top and as tall as the theme's navbar items at every width (100px, as on
+// the Joomla site). Unlike resource-catalogue-ui-openaire's fixed header it stays in the page's flow, so only the fixed
+// side menu starts below it, and the content needs no top margin.
+@dashboard-header-height: @navbar-nav-item-height;
 @dashboard-transition: 280ms cubic-bezier(.4, 0, .2, 1);
 @dashboard-toggle-size: 35px;
 
@@ -59,11 +59,21 @@
     list-style: none;
   }
 
+  // The links carry uk-flex and uk-flex-middle in the templates, which centre the label on the icon; a display here
+  // would outrank uk-flex.
   > ul > li > a {
-    display: block;
     padding: 8px 25px;
     font-size: @global-small-font-size;
     color: @global-emphasis-color;
+  }
+
+  // UIkit override attempted: uk-link-reset would drop the underline but also keep the colour on hover, and the
+  // links' text-decoration-none class is defined nowhere; the admin template is shared byte for byte with
+  // resource-catalogue-ui-openaire, so the rule goes here. The theme underlines every link on hover, and the
+  // underline would also run through the icon.
+  > ul > li > a:hover {
+    text-decoration: none;
+    color: @global-link-color;
   }
 
   > ul > li.current_section > a {
@@ -113,7 +123,7 @@
   }
 
   &:hover {
-    background: @primary-dark-color;
+    background: @brand-indigo-hover;
     color: @global-inverse-color;
   }
 
@@ -143,7 +153,7 @@
   .titleLogo {
     padding: 10px 20px;
     border: 1px solid @global-border;
-    border-radius: 6px;
+    border-radius: @card-border-radius;
     background: @global-background;
   }
 }
@@ -162,20 +172,37 @@
 .uk-button-blue:extend(.uk-button-primary all) {}
 .uk-text-blue:extend(.uk-text-primary all) {}
 
-// UIkit override attempted: uk-text-large is 20px with a 1.5 line height; the count above a list is 22px on 29px.
-p.big-text {
-  font-size: 22px;
-  line-height: 29px;
+// The shared templates mark a resource's status with a class on a wrapper around a plain uk-label (approved, pending,
+// rejected, inactive), which resource-catalogue-ui-openaire's catalogue theme colours green, orange, red and blue; here
+// they take this theme's success, warning and danger labels.
+.approved .uk-label:extend(.uk-label-success all) {}
+.pending .uk-label:extend(.uk-label-warning all) {}
+.rejected .uk-label:extend(.uk-label-danger all) {}
+
+// UIkit override attempted: UIkit has no neutral label, and the default one (brand-teal on brand-teal-light) is too
+// close to the success label to tell Inactive from Approved beside it; Inactive is muted text on the muted background
+// (4.6:1).
+.inactive .uk-label {
+  background: @global-muted-background;
+  color: @global-muted-color;
 }
 
-// UIkit override attempted: uk-card-default has a shadow and no border, and uk-card-small changes the padding; a
-// list card is flat, with a 1px border, and its text is small.
+// UIkit override attempted: the list templates are shared with resource-catalogue-ui-openaire (admin-dashboard is
+// byte-identical in both repos), where uk-card-default has a shadow and no border, so they use a plain uk-card. Here
+// it takes the look of this theme's default card (the Joomla site's: flat, 1px border, 8px corners), and small text.
 .service-list-card-dashboard {
   font-size: @global-small-font-size;
   line-height: 22px;
-  background: @global-background;
-  border: 1px solid @global-border;
-  border-radius: 6px;
+  background: @card-default-background;
+  border: @card-default-border-width solid @card-default-border;
+  border-radius: @card-border-radius;
+}
+
+// UIkit override attempted: as above, the shared templates use their own class for the count above a list; it takes
+// this theme's large text size (uk-text-large, 22px, the size it already had), with tighter lines.
+p.big-text {
+  font-size: @text-large-font-size;
+  line-height: 29px;
 }
 
 //
@@ -254,7 +281,7 @@ p.big-text {
   box-sizing: border-box;
   width: 44%;
   padding: 25px 30px;
-  border-radius: 4px;
+  border-radius: @card-border-radius;
   background: @global-background;
   box-shadow: 0 3px 30px rgba(0, 0, 0, 0.09), 0 3px 30px rgba(0, 0, 0, 0.06);
 

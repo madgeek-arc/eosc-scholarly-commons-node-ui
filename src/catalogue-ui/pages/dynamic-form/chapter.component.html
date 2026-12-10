@@ -3,18 +3,19 @@
     <div class="uk-container uk-container-expand">
       <div class="uk-grid-margin uk-grid uk-grid-stack" uk-grid="">
         <div class="uk-width-1-1@m uk-first-column">
-          <div class="titleAndActionsBar title-bar">
+          <!-- The title band, light on the primary colour, as in resource-catalogue-ui-openaire. -->
+          <div class="titleAndActionsBar title-bar uk-flex uk-flex-between uk-flex-middle uk-padding-small uk-border-rounded uk-background-primary uk-light">
             <div class="">
               <div class="pageTitle">
                 {{isEdit ? ' Update' : ' Add New'}}{{isService ? ' Service' : ''}}{{isDatasource ? ' Datasource Subprofile' : ''}}
               </div>
               @if (isService) {
-                <div class="providerName uk-margin-small-top">
+                <div class="providerName uk-margin-small-top uk-text-emphasis">
                   <strong>{{form().value.name ? form().value.name : 'Service Name'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
                 </div>
               }
               @if (isDatasource) {
-                <div class="providerName uk-margin-small-top">
+                <div class="providerName uk-margin-small-top uk-text-emphasis">
                   <strong>{{datasourceId ? datasourceId : 'Datasource Subprofile id'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
                 </div>
               }

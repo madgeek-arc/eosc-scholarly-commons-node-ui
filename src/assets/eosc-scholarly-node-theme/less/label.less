@@ -1,46 +1,41 @@
-// Badges — from "EOSC Node Colors & UI Elements": pill tags in IBM Plex Mono, uppercase.
-// Mapped onto UIkit's Label component (`.uk-label`), the closest built-in match for a small
-// tag. Its built-in success/warning/danger modifiers stay semantic (untouched); the reference's
-// extra tint/outline combinations are added here via `.hook-label-misc()`, UIkit's documented
-// escape hatch for variants a component has no dedicated hook for.
-@label-background: @eosc-primary-color;
-@label-color: #fff;
+// Labels, as on the Joomla site (design/joomla-theme/style.less, "Label"): bold Nunito Sans on a light tint, 4px
+// corners. UIkit's label component has no colour, font or radius variables for its modifiers; the hooks apply them.
+
+@label-padding-vertical: 3px;
+@label-padding-horizontal: 10px;
+@label-background: @brand-teal-light;
+@label-color: @brand-teal;
+@label-line-height: 1.5;
+@label-font-size: 14px;
+@label-success-background: @success-tint;
+@label-warning-background: @warning-tint;
+@label-danger-background: @danger-tint;
+
+// YOOtheme-only
+@label-border-radius: 4px;
+@label-font-family: @font-ui;
+@label-font-weight: 700;
+@label-success-color: @success;
+@label-warning-color: @warning;
+@label-danger-color: @danger;
 
 .hook-label() {
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: @label-font-family;
+  font-weight: @label-font-weight;
+  border-radius: @label-border-radius;
 }
 
-.hook-label-misc() {
-  .uk-label-primary-light {
-    background-color: @eosc-primary-light-background;
-    color: @eosc-primary-dark-color;
-  }
+.hook-label-success() { color: @label-success-color; }
+.hook-label-warning() { color: @label-warning-color; }
+.hook-label-danger() { color: @label-danger-color; }
 
-  .uk-label-secondary {
-    background-color: @eosc-secondary-color;
-    color: #fff;
-  }
+// YOOtheme's badge (the round counter): Ubuntu on the indigo gradient.
+@badge-size: 20px;
+@badge-font-size: 12px;
 
-  .uk-label-secondary-light {
-    background-color: @eosc-secondary-light-background;
-    color: @eosc-secondary-dark-color;
-  }
-
-  .uk-label-muted {
-    background-color: #eceef0;
-    color: #3d454d;
-  }
-
-  .uk-label-outline {
-    background-color: transparent;
-    color: @eosc-primary-dark-color;
-    border: 2px solid @eosc-primary-light-border;
-    padding: 3px 10px;
-  }
+.hook-badge() {
+  font-family: @font-heading;
+  font-weight: 400;
+  letter-spacing: 0;
+  background-image: @global-primary-gradient;
 }

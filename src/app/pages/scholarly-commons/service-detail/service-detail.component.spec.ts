@@ -80,15 +80,18 @@ describe('ScServiceDetailComponent', () => {
     expect(text('.sc-hero__pills')).toContain('TRL 7');
     expect(text('.sc-provider__name')).toBe('Acme Research');
     expect(text('.sc-hero__pills')).toContain('Publish');
-    expect(text('.sc-detail__breadcrumb')).toBe('Services/Data Safe Vault');
+    // uk-breadcrumb draws the divider between the items in CSS.
+    const crumbs = [...root().querySelectorAll('.sc-detail__breadcrumb > li')].map((item) => item.textContent?.trim());
+    expect(crumbs).toEqual(['Services', 'Data Safe Vault']);
+    expect(root().querySelector('.sc-detail__breadcrumb [aria-current="page"]')?.textContent).toBe('Data Safe Vault');
   });
 
   it('lists the facts that have a value in "At a glance", and leaves out the empty ones', async () => {
     await open('/discover/service/svc-1');
 
-    const facts = [...root().querySelectorAll('.sc-facts__row')].map((row) => [
-      row.querySelector('.sc-facts__label')?.textContent?.trim(),
-      row.querySelector('.sc-facts__value')?.textContent?.trim(),
+    const facts = [...root().querySelectorAll('dl > div')].map((row) => [
+      row.querySelector('dt')?.textContent?.trim(),
+      row.querySelector('dd')?.textContent?.trim(),
     ]);
     expect(facts).toEqual([
       ['Provider', 'Acme Research'],

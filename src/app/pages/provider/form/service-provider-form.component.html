@@ -7,12 +7,12 @@
           <h5 class="uk-width-1-1 uk-margin-top uk-margin-bottom">OpenAIRE provider</h5>
         </div>
 
-        <div class="titleAndActionsBar uk-margin-top">
+        <div class="titleAndActionsBar uk-margin-top uk-flex uk-flex-between uk-flex-middle uk-padding-small uk-border-rounded uk-background-primary uk-light">
           <div class="">
             <div class="pageTitle">
               {{disable ? ' ' : edit ? ' Update' : ' Add New'}} {{serviceORresource}} Provider {{disable ? 'Info' : ''}}
             </div>
-            <div class="providerName uk-margin-small-top">
+            <div class="providerName uk-margin-small-top uk-text-emphasis">
               <strong>{{providerName()!='' ? providerName() : 'Provider Name'}}</strong> {{hasChanges ? '(unsaved changes)' : ''}}
             </div>
           </div>
@@ -269,10 +269,9 @@
                               <label class="uk-form-label uk-text-right">Multimedia</label>
                               <div class="uk-form-controls uk-margin-top">
                                 @for (multi of multimediaArray.controls; track multi; let i = $index) {
-                                  <div formArrayName="multimedia"
-                                    >
+                                  <div formArrayName="multimedia" class="uk-flex uk-flex-top uk-margin-bottom">
                                     <div [formGroupName]="i"
-                                      class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                                      class="uk-width-expand uk-background-muted uk-padding uk-border-rounded">
                                       <div class="uk-margin-bottom">
                                         <label class="uk-form-label uk-text-right" for="multimediaURL">
                                           {{ multimediaURLDesc.label + (multimediaURLDesc.mandatory ? ' (*)' : '') }}
@@ -304,7 +303,7 @@
                                     </div>
                                     @if (getFieldAsFormArray('multimedia').length > 1 && !disable) {
                                       <a
-                                        class="remove-element uk-padding-small uk-display-inline-block"
+                                        class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                                         (click)="removeMultimedia(i); unsavedChangesPrompt();">
                                         <i class="fa fa-times" aria-hidden="true"></i>
                                       </a>
@@ -327,10 +326,9 @@
                               <label class="uk-form-label uk-text-right">Scientific Categorisation</label>
                               <div class="uk-form-controls uk-margin-top">
                                 @for (category of domainArray.controls; track category; let i = $index) {
-                                  <div formArrayName="scientificDomains"
-                                    >
+                                  <div formArrayName="scientificDomains" class="uk-flex uk-flex-top uk-margin-bottom">
                                     <div [formGroupName]="i"
-                                      class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                                      class="uk-width-expand uk-background-muted uk-padding uk-border-rounded">
                                       <!--<a *ngIf="domainArray.length > 1 && !disable" class="remove-element uk-padding-small"-->
                                       <!--(click)="removeDomain(i); unsavedChangesPrompt()">-->
                                       <!--<i class="fa fa-times" aria-hidden="true"></i>-->
@@ -375,7 +373,7 @@
                                   </div>
                                   @if (domainArray.length >= 1 && !disable) {
                                     <a
-                                      class="remove-element uk-padding-small uk-display-inline-block"
+                                      class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                                       (click)="removeDomain(i); unsavedChangesPrompt()">
                                       <i class="fa fa-times" aria-hidden="true"></i>
                                     </a>
@@ -552,7 +550,7 @@
                         <label class="uk-form-label uk-text-right">Main Contact (*)</label>
                         <div class="uk-form-controls uk-margin-top">
                           <div formGroupName="mainContact"
-                            class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                            class="uk-margin-bottom uk-background-muted uk-padding uk-border-rounded">
                             <div class="uk-margin-bottom">
                               <label class="uk-form-label uk-text-right" for="mainContactFirstName">
                                 {{ providerMainContactFirstNameDesc.label + (providerMainContactFirstNameDesc.mandatory ? ' (*)' : '') }}
@@ -629,10 +627,9 @@
                         <div class="uk-form-description uk-margin-top uk-width-9-10">It is strongly recommended to include here a stable generic contact such as info&#64; or contact&#64;</div>
                         <div class="uk-form-controls uk-margin-top">
                           @for (contact of publicContactArray.controls; track contact; let i = $index) {
-                            <div formArrayName="publicContacts"
-                              >
+                            <div formArrayName="publicContacts" class="uk-flex uk-flex-top uk-margin-bottom">
                               <div [formGroupName]="i"
-                                class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                                class="uk-width-expand uk-background-muted uk-padding uk-border-rounded">
                                 <!--<div>-->
                                 <!--<a *ngIf="!disable" class="remove-element uk-padding-small"-->
                                 <!--(click)="removePublicContact(i); unsavedChangesPrompt()">-->
@@ -706,7 +703,7 @@
                           </div>
                           @if (getFieldAsFormArray('publicContacts').length > 1 && !disable) {
                             <a
-                              class="remove-element uk-padding-small uk-display-inline-block"
+                              class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                               (click)="removePublicContact(i); unsavedChangesPrompt()">
                               <i class="fa fa-times" aria-hidden="true"></i>
                             </a>
@@ -961,10 +958,9 @@
                 <label class="uk-form-label uk-text-right">MERIL Scientific Categorisation</label>
                 <div class="uk-form-controls uk-margin-top">
                   @for (category of merilDomainArray.controls; track category; let i = $index) {
-                    <div formArrayName="merilScientificDomains"
-                      >
+                    <div formArrayName="merilScientificDomains" class="uk-flex uk-flex-top uk-margin-bottom">
                       <div [formGroupName]="i"
-                        class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                        class="uk-width-expand uk-background-muted uk-padding uk-border-rounded">
                         <!--<a *ngIf="merilDomainArray.length > 1 && !disable" class="remove-element uk-padding-small"-->
                         <!--(click)="removeMerilDomain(i); unsavedChangesPrompt()">-->
                         <!--<i class="fa fa-times" aria-hidden="true"></i>-->
@@ -1011,7 +1007,7 @@
                     </div>
                     @if (merilDomainArray.length >= 1 && !disable) {
                       <a
-                        class="remove-element uk-padding-small"
+                        class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                         (click)="removeMerilDomain(i); unsavedChangesPrompt()">
                         <i class="fa fa-times" aria-hidden="true"></i>
                       </a>
@@ -1155,9 +1151,9 @@
               @if (newProviderForm.get('users')!.value) {
                 <div class="uk-form-controls uk-margin-top">
                   @for (user of usersArray.controls; track user; let i = $index) {
-                    <div formArrayName="users">
+                    <div formArrayName="users" class="uk-flex uk-flex-top uk-margin-bottom">
                       <div [formGroupName]="i"
-                        class="uk-margin-bottom formGroupElement uk-width-9-10 uk-display-inline-block">
+                        class="uk-width-expand uk-background-muted uk-padding uk-border-rounded">
                         <div class="uk-margin-bottom">
                           <label class="uk-form-label uk-text-right" for="name">
                             First name (*)
@@ -1205,7 +1201,7 @@
                       </div>
                       @if (usersArray.length > 1 && !disable) {
                         <a
-                          class="remove-element uk-padding-small uk-display-inline-block"
+                          class="remove-element uk-link-muted uk-flex-none uk-margin-small-left" title="Remove"
                           (click)="deleteUser(i)">
                           <i class="fa fa-times" aria-hidden="true"></i>
                         </a>
