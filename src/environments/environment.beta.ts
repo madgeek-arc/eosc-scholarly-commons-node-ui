@@ -12,7 +12,7 @@ export const environment = {
   JOOMLA_SITE_ORIGIN: 'https://innovation.openaire.eu',
   STATS_ENDPOINT: 'https://providers.eosc-portal.eu/stats-api/',
   API_TOKEN_ENDPOINT: '',
-  AAI_LOGIN: '/oauth2/authorization/openaire',
+  AAI_LOGIN: '/oauth2/authorization/eosc',
   AAI_LOGOUT: '/logout',
   projectName: 'OpenAIRE Catalogue',
   projectMail: 'example@oac.eu',
