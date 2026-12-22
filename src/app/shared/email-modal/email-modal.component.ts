@@ -6,8 +6,6 @@ import {ResourceService} from '../../services/resource.service';
 import {ComparisonService} from '../../services/comparison.service';
 import {EmailService} from '../../services/email.service';
 
-declare let UIkit: any;
-
 @Component({
   selector: 'app-email-modal',
   templateUrl: './email-modal.component.html',

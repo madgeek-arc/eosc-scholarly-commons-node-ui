@@ -348,7 +348,6 @@ describe('ReadMoreTextComponent', () => {
   @Component({
     imports: [ReadMoreTextComponent],
     template: '<read-more-text [maxHeight]="46" text="A long description" />',
-    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection -- Eager on purpose, see above
     changeDetection: ChangeDetectionStrategy.Eager
   })
   class HostComponent {}
