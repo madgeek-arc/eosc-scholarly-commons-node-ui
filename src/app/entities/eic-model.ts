@@ -105,6 +105,7 @@ export interface ProviderBundle extends Bundle<Provider> {
   provider: Provider;
 }
 
+/** The lists typed as nullable can come from the API as null, or be left out, when they have no values. */
 export interface Provider extends Identifiable {
   id: string;
   abbreviation: string;
@@ -113,27 +114,28 @@ export interface Provider extends Identifiable {
   legalEntity: boolean;
   legalStatus: string;
   hostingLegalEntity: string;
+  alternativeIdentifiers: AlternativeIdentifier[];
   description: string;
   logo: URL;
-  multimedia: MultimediaPair[];
-  scientificDomains: ServiceProviderDomain[];
+  multimedia: MultimediaPair[] | null;
+  scientificDomains: ServiceProviderDomain[] | null;
   tags: string[];
   structureTypes: string[];
   location: ProviderLocation;
   mainContact: ProviderMainContact;
   publicContacts: ProviderPublicContact[];
   lifeCycleStatus: string;
-  certifications: string[];
-  participatingCountries: string[];
-  affiliations: string[];
+  certifications: string[] | null;
+  participatingCountries: string[] | null;
+  affiliations: string[] | null;
   networks: string[];
   catalogueId: string;
   esfriDomains: string[];
   esfriType: string;
-  merilScientificDomains: ProviderMerilDomain[];
+  merilScientificDomains: ProviderMerilDomain[] | null;
   areasOfActivity: string[];
   societalGrandChallenges: string[];
-  nationalRoadmaps: string[];
+  nationalRoadmaps: string[] | null;
   users: User[];
 }
 
@@ -225,7 +227,7 @@ export interface Service extends Identifiable {
   description: string;
   tagline: string;
   logo: URL;
-  /** Null when the form leaves them empty, which the API stores as none. */
+  /** Null or left out when the service has none. */
   multimedia: MultimediaPair[] | null;
   useCases: UseCasesPair[] | null;
   scientificDomains: ServiceProviderDomain[];
@@ -292,6 +294,11 @@ export interface Datasource extends Service, Identifiable {
   researchProductAccessPolicies: string[];
   researchProductMetadataLicensing: ResearchProductMetadataLicensing;
   researchProductMetadataAccessPolicies: string[];
+}
+
+export interface AlternativeIdentifier {
+  type: string;
+  value: string;
 }
 
 export interface MultimediaPair {

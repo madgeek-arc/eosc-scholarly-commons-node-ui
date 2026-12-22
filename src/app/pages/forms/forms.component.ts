@@ -7,10 +7,12 @@ import {Model, SurveyPayload, VocabularyLookup} from '../../../catalogue-ui/doma
 import {FormControlService} from '../../../catalogue-ui/services/form-control.service';
 import {SurveyComponent} from '../../../catalogue-ui/pages/dynamic-form/survey.component';
 import {ResourceService} from '../../services/resource.service';
-import {zip} from 'rxjs';
-import {Datasource, Service, Vocabulary} from '../../entities/eic-model';
+import {ProviderService} from '../../services/provider.service';
+import {Observable, zip} from 'rxjs';
+import {Datasource, Provider, Service, Vocabulary} from '../../entities/eic-model';
+import {withoutEmptyRows} from './without-empty-rows';
 import {PremiumSortPipe} from '../../shared/pipes/premium-sort.pipe';
-import {saveErrorMessage} from '../../shared/api-error-message';
+import {apiErrorMessage, saveErrorMessage} from '../../shared/api-error-message';
 
 
 @Component({
@@ -25,6 +27,7 @@ import {saveErrorMessage} from '../../shared/api-error-message';
 export class FormsComponent implements OnInit{
   private formService = inject(FormControlService);
   private resourceService = inject(ResourceService);
+  private providerService = inject(ProviderService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
@@ -65,11 +68,13 @@ export class FormsComponent implements OnInit{
         const url = this.router.url;
         if (url.includes('service/add') || url.includes('service/edit')) this.resourceType = 'service';
         if (url.includes('subprofile/add') || url.includes('subprofile/edit')) this.resourceType = 'datasource';
-        if (url.includes('service/edit') || url.includes('subprofile/edit')) this.editMode = true;
+        if (/^\/provider\/(add|[^/]+\/update)(\?|$)/.test(url)) this.resourceType = 'provider';
+        if (url.includes('service/edit') || url.includes('subprofile/edit') || /^\/provider\/[^/]+\/update/.test(url)) this.editMode = true;
         if (this.editMode) { // edit
-          // The edit routes are service/edit/:resourceId and :resourceType/subprofile/edit/:datasourceId.
+          // The edit routes are service/edit/:resourceId, :resourceType/subprofile/edit/:datasourceId and
+          // provider/:providerId/update.
           zip(
-            this.resourceType === 'service' ? this.resourceService.getService(this.resourceId!) : this.resourceService.getDatasource(this.datasourceId!),
+            this.storedResource(),
             this.formService.getFormModelByResourceType(this.resourceType),
             this.resourceService.getUiVocabularies()).subscribe(
             next => {
@@ -81,7 +86,7 @@ export class FormsComponent implements OnInit{
               this.model.set(model);
               this.payloadAnswer.set({answer: {[this.sectionName]: next[0]}});
             },
-            error => {console.error(error);},
+            (error: HttpErrorResponse) => this.showLoadError(error),
             () => this.ready.set(true)
           );
         } else { // add new
@@ -96,7 +101,7 @@ export class FormsComponent implements OnInit{
               this.subVocabulariesMap.set(subVocabularies);
               this.model.set(next[0].results[0]);
             },
-            error => {console.error(error);},
+            (error: HttpErrorResponse) => this.showLoadError(error),
             () => this.ready.set(true)
           );
         }
@@ -104,6 +109,14 @@ export class FormsComponent implements OnInit{
       },
       error => {console.error(error);}
     );
+  }
+
+  /** The resource being edited, by the id in the route. */
+  private storedResource(): Observable<Service | Datasource | Provider> {
+    if (this.resourceType === 'provider') {
+      return this.providerService.getProviderById(this.providerId!);
+    }
+    return this.resourceType === 'service' ? this.resourceService.getService(this.resourceId!) : this.resourceService.getDatasource(this.datasourceId!);
   }
 
   /**
@@ -119,15 +132,15 @@ export class FormsComponent implements OnInit{
     this.ready.set(false);
     // console.log(value[0].get('Service').value);
     // The survey's form has a group named after the model's section (see sectionName).
-    const service: Service = {...value[0].get(this.sectionName)!.value};
     // for (const element in value[0].get('Service').controls) {
     //   console.log(element+' is '+ value[0].get('Service').get(element).valid);
     //   console.log(value[0].get('Service').get(element).value);
     // }
     if (this.resourceType === 'service') {
-      // The form always holds both lists, with at least one entry each; an empty first entry clears the list.
-      if (!service.multimedia![0].multimediaURL) service.multimedia = null;
-      if (!service.useCases![0].useCaseURL) service.useCases = null;
+      // An update replaces the stored service, so a list left out here is cleared.
+      // The extras go as they are: the service pages count on their lists having a first row, even an empty one.
+      const {extras, ...fields} = value[0].get(this.sectionName)!.value;
+      const service = {...withoutEmptyRows(fields), ...(extras && {extras})} as Service;
       if (value[1]) {
         this.resourceService.editService(service).subscribe(
           next => {
@@ -144,8 +157,11 @@ export class FormsComponent implements OnInit{
         );
       }
     }
+    if (this.resourceType === 'provider') {
+      this.saveProvider(value[0], value[1]);
+    }
     if (this.resourceType === 'datasource') {
-      const datasource: Datasource = {...value[0].get(this.sectionName)!.value};
+      const datasource = withoutEmptyRows(value[0].get(this.sectionName)!.value) as Datasource;
       // Subprofile routes have a resourceId (add) or a datasourceId (edit).
       const id = (this.resourceId || this.datasourceId)!;
       datasource.id = id;
@@ -169,9 +185,38 @@ export class FormsComponent implements OnInit{
     }
   }
 
+  /**
+   * Saves the provider, then opens its dashboard. An update replaces the stored provider, so the whole form is sent,
+   * disabled fields included, without the rows left empty. A new provider is registered with the invitation that
+   * /join/:token kept, if there is one: other users need one.
+   */
+  private saveProvider(form: UntypedFormGroup, edit: boolean) {
+    const provider = withoutEmptyRows(form.get(this.sectionName)!.getRawValue()) as Provider;
+    const token = sessionStorage.getItem('token');
+    const save = edit ? this.providerService.updateServiceProvider(provider, this.providerId)
+      : token ? this.providerService.createNewServiceProviderWithToken(provider, token)
+      : this.providerService.createNewServiceProvider(provider);
+    save.subscribe(
+      saved => {
+        if (!edit && token) {
+          sessionStorage.removeItem('token');
+        }
+        this.router.navigate([`/provider/${saved.id}/dashboard/home`]);
+      },
+      (error: HttpErrorResponse) => this.showSaveError(error)
+    );
+  }
+
   private showSaveError(error: HttpErrorResponse) {
     console.error(error);
     this.errorMessage.set(saveErrorMessage(error));
+    this.ready.set(true);
+  }
+
+  /** A failed load leaves no form to show: the page says why instead of loading forever. */
+  private showLoadError(error: HttpErrorResponse) {
+    console.error(error);
+    this.errorMessage.set(apiErrorMessage(error, 'Loading the form failed'));
     this.ready.set(true);
   }
 
@@ -181,7 +226,11 @@ export class FormsComponent implements OnInit{
     this.sortVocabulariesByName(vocabulariesMap['Scientific subdomain']);
     this.sortVocabulariesByName(vocabulariesMap['Category']);
     this.sortVocabulariesByName(vocabulariesMap['Subcategory']);
-    const voc: Vocabulary[] = vocabulariesMap['Subcategory'].concat(vocabulariesMap['Scientific subdomain']);
+    // The provider form's MERIL domains, whose subdomains are listed by their parent like the others.
+    this.sortVocabulariesByName(vocabulariesMap['Provider meril scientific domain'] ?? []);
+    this.sortVocabulariesByName(vocabulariesMap['Provider meril scientific subdomain'] ?? []);
+    const voc: Vocabulary[] = vocabulariesMap['Subcategory'].concat(vocabulariesMap['Scientific subdomain'],
+      vocabulariesMap['Provider meril scientific subdomain'] ?? []);
     const subVocabularies = this.groupByKey(voc, 'parentId');
     this.sortVocabulariesByName(vocabulariesMap['Access type']);
     this.sortVocabulariesByName(vocabulariesMap['Access mode']);

@@ -56,14 +56,18 @@ export class ChapterEditComponent implements OnChanges{
 
   isEdit = false;
   isService = false;
+  isProvider = false;
   isDatasource = false;
   datasourceId = '';
 
   ngOnInit() {
-    // A routed component always has its route config, and these routes all have a path.
-    const path = this.route.snapshot.routeConfig!.path!;
-    if (path.includes('/edit/')) {
+    // The route's whole path, as the provider pages nest theirs (provider, :providerId, update).
+    const path = this.route.snapshot.pathFromRoot.map(route => route.routeConfig?.path).filter(Boolean).join('/');
+    if (path.includes('/edit/') || path === 'provider/:providerId/update') {
       this.isEdit = true;
+    }
+    if (path === 'provider/add' || path === 'provider/:providerId/update') {
+      this.isProvider = true;
     }
     if (path.includes('service/')) {
       this.isService = true;

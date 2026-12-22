@@ -1,7 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import {formFieldRefresher} from '../../../../shared/form-refresh';
 import {Field, HandleBitSet} from '../../../../domain/dynamic-form-model';
-import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import {FormControlService} from '../../../../services/form-control.service';
+import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
     selector: 'app-checkbox-field',
@@ -12,6 +13,7 @@ import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, FormGroupDirect
 
 export class CheckboxFieldComponent implements OnInit {
   private rootFormGroup = inject(FormGroupDirective);
+  private formControlService = inject(FormControlService);
   /** Refreshes this field when its controls change, whoever changes them. */
   private readonly refresh = formFieldRefresher();
 
@@ -48,8 +50,9 @@ export class CheckboxFieldComponent implements OnInit {
     return this.formControl as unknown as UntypedFormArray;
   }
 
-  push(field: string, required: boolean) {
-    this.fieldAsFormArray().push(required ? new UntypedFormControl(null, Validators.required) : new UntypedFormControl(null));
+  /** A new checkbox is built as the form service built the first one. */
+  push() {
+    this.fieldAsFormArray().push(this.formControlService.createField(this.fieldData()));
   }
 
   remove(field: string, i: number) {

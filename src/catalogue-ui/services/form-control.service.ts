@@ -30,6 +30,20 @@ export class FormControlService implements OnInit{
     return field.form.mandatory ? [Validators.required, pattern] : [pattern];
   }
 
+  /** A yes/no field: 'bool' in the API's models, 'checkbox' its older name. */
+  private isYesNo(field: Field): boolean {
+    return field.typeInfo.type === 'bool' || field.typeInfo.type === 'checkbox';
+  }
+
+  /**
+   * A checkbox starts unticked. A bool is a yes/no question, where unticked is an answer, so it is never required. A
+   * mandatory checkbox is an agreement, so it must be ticked: requiredTrue, as required would accept it unticked.
+   */
+  private yesNoControl(field: Field): UntypedFormControl {
+    return field.typeInfo.type === 'checkbox' && field.form.mandatory ?
+      new UntypedFormControl(false, Validators.requiredTrue) : new UntypedFormControl(false);
+  }
+
   getFormModelById(id: string) {
     return this.http.get<Model>(this.base + `/forms/models/${id}`);
   }
@@ -69,6 +83,8 @@ export class FormControlService implements OnInit{
                 : new UntypedFormArray([]);
               list.push(this.createCompositeField(formField));
               group[formField.name] = list;
+            } else if (this.isYesNo(formField)) {
+              group[formField.name] = new UntypedFormArray([this.yesNoControl(formField)]);
             } else {
               group[formField.name] = formField.form.mandatory ?
                 new UntypedFormArray([new UntypedFormControl(null, Validators.required)])
@@ -99,10 +115,8 @@ export class FormControlService implements OnInit{
               //     new FormControl(null, Validators.required) : new FormControl(null);
               // }
 
-            } else if (formField.typeInfo.type === 'bool') {
-              // A checkbox always holds an answer, so it starts unticked and is never required: required would leave
-              // a mandatory one invalid until ticked, though unticked is a valid answer.
-              group[formField.name] = new UntypedFormControl(false);
+            } else if (this.isYesNo(formField)) {
+              group[formField.name] = this.yesNoControl(formField);
             } else {
               group[formField.name] = formField.form.mandatory ? new UntypedFormControl(null, Validators.required)
                 : new UntypedFormControl(null);
@@ -132,6 +146,9 @@ export class FormControlService implements OnInit{
         subGroup[subField.name] = new UntypedFormControl(null, this.patternValidators(subField, emailRegEx));
       } else if (subField.typeInfo.type === 'phone') {
         subGroup[subField.name] = new UntypedFormControl(null, this.patternValidators(subField, phoneRegEx));
+      } else if (this.isYesNo(subField)) {
+        subGroup[subField.name] = subField.typeInfo.multiplicity ?
+          new UntypedFormArray([this.yesNoControl(subField)]) : this.yesNoControl(subField);
       } else if (subField.typeInfo.multiplicity) { // add array inside composite element
         subGroup[subField.name] = subField.form.mandatory ?
           new UntypedFormArray([new UntypedFormControl(null, Validators.required)])
@@ -165,6 +182,8 @@ export class FormControlService implements OnInit{
         : new UntypedFormControl('', Validators.pattern(this.urlRegEx));
     } else if (formField.typeInfo.type === 'composite' || formField.typeInfo.type === 'chooseOne') {
       return this.createCompositeField(formField);
+    } else if (this.isYesNo(formField)) {
+      return this.yesNoControl(formField);
     } else if (formField.typeInfo.type === 'email') {
       return new UntypedFormControl('', this.patternValidators(formField, emailRegEx));
     } else if (formField.typeInfo.type === 'phone') {

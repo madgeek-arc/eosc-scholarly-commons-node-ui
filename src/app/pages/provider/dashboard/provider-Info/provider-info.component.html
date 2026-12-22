@@ -82,7 +82,7 @@
                     </div>
                   </div>
                 </li>
-                @if (provider.multimedia.length > 0) {
+                @if (provider.multimedia?.length) {
                   <h6 class="uk-margin-medium-top">Multimedia</h6>
                 }
                 @for (multimedia of provider.multimedia; track multimedia) {
@@ -102,7 +102,7 @@
             <!--Classification-->
             <li>
               <ul class="uk-list uk-width-1-1">
-                @if (provider.scientificDomains.length > 0) {
+                @if (provider.scientificDomains?.length) {
                   <h6>Scientific Categorisation</h6>
                 }
                 @for (domain of provider.scientificDomains; track domain) {
@@ -273,10 +273,10 @@
                 <div class="uk-grid uk-margin-remove-top">
                   <div class="uk-width-1-4"><span>Certifications</span></div>
                   <div class="uk-width-3-4">
-                    @for (certification of provider.certifications; track certification; let i = $index) {
+                    @for (certification of lists().certifications; track certification; let i = $index) {
                       <span>{{i>0 ? ', ' + certification : certification}}</span>
                     }
-                    @if (provider.certifications.length === 0 ) {
+                    @if (!lists().certifications.length) {
                       <span>-</span>
                     }
                   </div>
@@ -291,7 +291,7 @@
                 <div class="uk-grid uk-margin-remove-top">
                   <div class="uk-width-1-4"><span>Participating Countries</span></div>
                   <div class="uk-width-3-4">
-                    @for (country of provider.participatingCountries; track country; let i = $index) {
+                    @for (country of lists().participatingCountries; track country; let i = $index) {
                       <span>
                         @if (i > 0) {
                           <br>
@@ -299,7 +299,7 @@
                           {{getVocabularyName('Country', country)}}
                         </span>
                       }
-                      @if (provider.participatingCountries.length === 0 ) {
+                      @if (!lists().participatingCountries.length) {
                         <span>-</span>
                       }
                     </div>
@@ -309,10 +309,10 @@
                   <div class="uk-grid uk-margin-remove-top">
                     <div class="uk-width-1-4"><span>Affiliations</span></div>
                     <div class="uk-width-3-4">
-                      @for (affiliation of provider.affiliations; track affiliation; let i = $index) {
+                      @for (affiliation of lists().affiliations; track affiliation; let i = $index) {
                         <span>{{i>0 ? ', ' + affiliation : affiliation}}</span>
                       }
-                      @if (provider.affiliations.length === 0 ) {
+                      @if (!lists().affiliations.length) {
                         <span>-</span>
                       }
                     </div>
@@ -368,7 +368,7 @@
                     </div>
                   </div>
                 </li>
-                @if (provider.merilScientificDomains.length > 0) {
+                @if (provider.merilScientificDomains?.length) {
                   <h6 class="uk-margin-medium-top">MERIL Scientific Categorisation</h6>
                 }
                 @for (domain of provider.merilScientificDomains; track domain) {
@@ -417,12 +417,12 @@
               <div class="uk-grid uk-margin-remove-top">
                 <div class="uk-width-1-4"><span>National Roadmaps</span></div>
                 <div class="uk-width-3-4">
-                  @for (nationalRoadmap of provider.nationalRoadmaps; track nationalRoadmap; let i = $index) {
+                  @for (nationalRoadmap of lists().nationalRoadmaps; track nationalRoadmap; let i = $index) {
                     <span>
                       {{i>0 ? ', ' + nationalRoadmap : nationalRoadmap}}
                     </span>
                   }
-                  @if (provider.nationalRoadmaps.length === 0) {
+                  @if (!lists().nationalRoadmaps.length) {
                     <span>-</span>
                   }
                 </div>

@@ -18,7 +18,7 @@ const appRoutes: Routes = [
   // home, about, how-to-start, use-cases, news, training, terms-and-policies, join, contact, cookie-policy:
   // Joomla pages in an iframe
   ...IFRAME_PAGE_ROUTES,
-  // The service and datasource forms, as in resource-catalogue-ui-openaire.
+  // The service and datasource forms (the provider form is in provider.routes.ts), as in resource-catalogue-ui-openaire.
   {
     path: 'provider/:providerId/service/add',
     title: 'Add service',

@@ -27,7 +27,7 @@
       @if (form.enabled) {
         <div class="uk-width-9-10 uk-text-center uk-margin-top">
           <a class="add-new-element uk-flex uk-flex-middle uk-flex-center"
-            (click)="push(fieldData().name, fieldData().form.mandatory)">
+            (click)="push()">
             <span class="material-icons">add</span>Add &nbsp;<span [innerHTML]="fieldData().label.text"></span>
           </a>
         </div>

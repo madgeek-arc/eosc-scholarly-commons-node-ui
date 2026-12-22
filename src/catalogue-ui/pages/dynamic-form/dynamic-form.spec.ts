@@ -50,12 +50,21 @@ const model = (): Model => Object.assign({} as Model, {
         field('7', 'summary', 'largeText', {values: ['100']})
       ]),
       group('contact', 'Contact', 2, [
-        field('5', 'contact', 'composite', {subFields: [field('6', 'email', 'email', {mandatory: true})]}),
+        field('5', 'contact', 'composite', {subFields: [
+          field('6', 'email', 'email', {mandatory: true}),
+          field('11', 'featured', 'bool'),
+          field('12', 'EOSCReady', 'bool', {mandatory: true}),
+          field('15', 'verified', 'checkbox', {mandatory: true})
+        ]}),
         field('8', 'lastUpdate', 'date')
       ]),
       group('policies', 'Policies', 3, [
         field('9', 'versionControl', 'bool'),
-        field('10', 'thematic', 'bool', {mandatory: true})
+        field('10', 'thematic', 'bool', {mandatory: true}),
+        // A checkbox is an agreement: a mandatory one must be ticked.
+        field('13', 'openAccess', 'checkbox', {mandatory: true}),
+        field('14', 'flags', 'checkbox', {mandatory: true, multiplicity: true}),
+        field('16', 'newsletter', 'checkbox')
       ])
     ]
   })]
@@ -123,6 +132,68 @@ describe('dynamic form', () => {
     fixture.detectChanges();
 
     expect(survey.form.get(['service', 'versionControl'])!.value).toBe(false);
+  });
+
+  it('shows yes/no sub-fields as checkboxes with their saved answers, which the user can change', async () => {
+    const {fixture, survey, input} = await open({answer: {service: {name: 'Argos', contact: {featured: true}}}});
+
+    expect(input('11').type).toBe('checkbox');
+    expect(input('11').checked).toBe(true);
+    expect(input('12').checked).toBe(false);
+    expect(survey.form.get(['service', 'contact', 'EOSCReady'])!.value).toBe(false);
+    // Unticked is an answer, so the mandatory one is valid without being ticked.
+    expect(survey.form.get(['service', 'contact', 'EOSCReady'])!.valid).toBe(true);
+
+    input('11').click();
+    fixture.detectChanges();
+
+    expect(survey.form.get(['service', 'contact', 'featured'])!.value).toBe(false);
+  });
+
+  it('starts checkboxes unticked, and keeps a mandatory one invalid until it is ticked', async () => {
+    const {fixture, root, survey, input} = await open(null);
+    const control = (...path: string[]) => survey.form.get(['service', ...path])!;
+    const flags = () => [...root.querySelectorAll<HTMLInputElement>('input[id="flags"]')];
+    const click = (box: HTMLInputElement) => {
+      box.click();
+      fixture.detectChanges();
+    };
+
+    expect([input('13'), input('15'), input('16'), ...flags()].map(box => box.checked)).toEqual([false, false, false, false]);
+    expect(control('flags').value).toEqual([false]);
+    expect(control('newsletter').value).toBe(false);
+    expect(control('newsletter').valid).toBe(true);
+    for (const path of [['openAccess'], ['contact', 'verified'], ['flags']]) {
+      expect(control(...path).valid).toBe(false);
+    }
+
+    survey.form.markAllAsTouched();
+    fixture.detectChanges();
+
+    // A list's rows are marked in edit mode or once changed, as in every list field.
+    for (const box of [input('13'), input('15')]) {
+      expect(box.classList).toContain('uk-form-danger');
+    }
+    expect(input('16').classList).not.toContain('uk-form-danger');
+
+    click(input('13'));
+    click(input('15'));
+    click(flags()[0]);
+
+    for (const path of [['openAccess'], ['contact', 'verified'], ['flags']]) {
+      expect(control(...path).valid).toBe(true);
+    }
+
+    // An added checkbox must be ticked too.
+    [...root.querySelectorAll<HTMLAnchorElement>('a.add-new-element')].find(a => a.textContent!.includes('flags'))!.click();
+    fixture.detectChanges();
+    expect(control('flags').value).toEqual([true, false]);
+    expect(control('flags').valid).toBe(false);
+
+    // Unticking again leaves it invalid, which required alone would not.
+    click(input('13'));
+    expect(control('openAccess').value).toBe(false);
+    expect(control('openAccess').valid).toBe(false);
   });
 
   it('applies the label style the model gives', async () => {

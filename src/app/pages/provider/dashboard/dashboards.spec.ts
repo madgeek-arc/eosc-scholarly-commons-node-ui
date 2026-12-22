@@ -197,6 +197,40 @@ describe('provider and service dashboards', () => {
       expect(text()).toContain('OpenAIRE');
       expect(text()).toContain('Ope');
     });
+
+    it('ignores the blank entries of the lists it shows a "-" for', async () => {
+      const {root, answer} = await open('/provider/openaire/dashboard/info');
+      const bundle = providerBundle('openaire', 'OpenAIRE');
+      await answer('openaire', {...bundle, provider: {
+        ...bundle.provider, certifications: [''], participatingCountries: [null], affiliations: [' '], nationalRoadmaps: ['', 'Roadmap 2030']
+      }});
+
+      const valueOf = (label: string) => [...root.querySelectorAll('app-provider-info .uk-width-1-4')]
+        .find(cell => cell.textContent!.trim() === label)?.nextElementSibling?.textContent!.trim();
+      for (const label of ['Certifications', 'Participating Countries', 'Affiliations']) {
+        expect(valueOf(label), label).toBe('-');
+      }
+      expect(valueOf('National Roadmaps')).toBe('Roadmap 2030');
+    });
+
+    it('shows the profile of a provider whose lists the API sends as null', async () => {
+      const {root, answer, text} = await open('/provider/openaire/dashboard/info');
+      const bundle = providerBundle('openaire', 'OpenAIRE');
+      await answer('openaire', {...bundle, provider: {
+        ...bundle.provider, affiliations: null, certifications: null, merilScientificDomains: null, multimedia: null,
+        nationalRoadmaps: null, participatingCountries: null, scientificDomains: null
+      }});
+
+      expect(text()).toContain('OpenAIRE');
+      const valueOf = (label: string) => [...root.querySelectorAll('app-provider-info .uk-width-1-4')]
+        .find(cell => cell.textContent!.trim() === label)?.nextElementSibling?.textContent!.trim();
+      for (const label of ['Certifications', 'Participating Countries', 'Affiliations', 'National Roadmaps']) {
+        expect(valueOf(label), label).toBe('-');
+      }
+      for (const block of ['Multimedia', 'Scientific Categorisation', 'Scientific Domain', 'MERIL']) {
+        expect(text()).not.toContain(block);
+      }
+    });
   });
 
   describe('ProviderServicesComponent', () => {
