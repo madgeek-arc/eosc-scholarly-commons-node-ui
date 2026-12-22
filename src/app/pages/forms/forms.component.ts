@@ -144,14 +144,14 @@ export class FormsComponent implements OnInit{
       if (value[1]) {
         this.resourceService.editService(service).subscribe(
           next => {
-            this.router.navigate([`/service/${next.id}/overview`]);
+            this.showServiceDashboard(next);
           },
           (error: HttpErrorResponse) => this.showSaveError(error)
         );
       } else {
         this.resourceService.postService(service).subscribe(
           next => {
-            this.router.navigate([`/service/${next.id}/overview`]);
+            this.showServiceDashboard(next);
           },
           (error: HttpErrorResponse) => this.showSaveError(error)
         );
@@ -170,14 +170,14 @@ export class FormsComponent implements OnInit{
       if (value[1]) {
         this.resourceService.editDatasource(datasource).subscribe(
           next => {
-            this.router.navigate([`/service/${next.id}/overview`]); //todo change page
+            this.showInCatalogue(next);
           },
           (error: HttpErrorResponse) => this.showSaveError(error)
         );
       } else {
         this.resourceService.postDatasource(datasource).subscribe(
           next => {
-            this.router.navigate([`/service/${next.id}/overview`]); //todo change page
+            this.showInCatalogue(next);
           },
           (error: HttpErrorResponse) => this.showSaveError(error)
         );
@@ -205,6 +205,16 @@ export class FormsComponent implements OnInit{
       },
       (error: HttpErrorResponse) => this.showSaveError(error)
     );
+  }
+
+  /** A saved service opens its dashboard: a new one has no public page until it is approved. */
+  private showServiceDashboard(service: Service) {
+    this.router.navigate(['/service-dashboard', service.resourceOrganisation, service.id]);
+  }
+
+  /** A saved datasource subprofile opens its service's public page: it has the service's id, and the service is approved. */
+  private showInCatalogue(datasource: Datasource) {
+    this.router.navigate(['/discover/service', datasource.id]);
   }
 
   private showSaveError(error: HttpErrorResponse) {

@@ -109,7 +109,9 @@ describe('FormsComponent', () => {
           {path: 'provider/add', component: FormsComponent},
           {path: 'provider/:providerId/update', component: FormsComponent},
           {path: 'provider/:providerId/service/add', component: FormsComponent},
-          {path: 'provider/:providerId/dashboard/home', children: []}
+          {path: 'provider/:providerId/dashboard/home', children: []},
+          {path: 'service-dashboard/:providerId/:resourceId', children: []},
+          {path: 'discover/service/:id', children: []}
         ]),
         {provide: ResourceService, useValue: resources},
         {provide: ProviderService, useValue: providers}
@@ -237,6 +239,30 @@ describe('FormsComponent', () => {
     for (const list of ['researchProductAccessPolicies', 'researchProductLicensings', 'persistentIdentitySystems']) {
       expect(added).not.toHaveProperty(list);
     }
+  });
+
+  // The service pages of resource-catalogue-ui-openaire (/service/:id/overview) do not exist in this app.
+  describe('after a save', () => {
+    const save = async (url: string) => {
+      const page = await open(url);
+      services.next({id: 'argos', name: 'Argos', resourceOrganisation: 'openaire'});
+      services.complete();
+      await page.settle();
+      [...page.root.querySelectorAll('button')].find(button => button.textContent!.trim() === 'Submit')!.click();
+      await page.settle();
+    };
+
+    it('opens the dashboard of the service', async () => {
+      resources['editService'].mockReturnValueOnce(of({id: 'argos', resourceOrganisation: 'openaire'}));
+      await save('/service/edit/argos');
+      expect(TestBed.inject(Router).url).toBe('/service-dashboard/openaire/argos');
+    });
+
+    it.each([['add', 'postDatasource'], ['edit', 'editDatasource']])('opens the public page of the service after a datasource %s', async (action, method) => {
+      resources[method].mockReturnValueOnce(of({id: 'zenodo'}));
+      await save(`/datasource/subprofile/${action}/zenodo`);
+      expect(TestBed.inject(Router).url).toBe('/discover/service/zenodo');
+    });
   });
 
   describe('when loading fails', () => {
